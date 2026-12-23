@@ -146,7 +146,7 @@ export function createQuestionInspector({
     error.hidden = true;
     back.textContent = draftList ? '‹ Drafts' : '‹ Library';
     title.textContent = question.text;
-    title.classList.toggle('long-title', question.text.length > 150);
+    title.classList.toggle('long-title', question.text.length > 100);
     find('.reading-meta').textContent = [
       isDraft ? 'AI draft' : null,
       formatQuestionDate(isDraft && question.workflow.latest_run.finished_at || question.created_at),

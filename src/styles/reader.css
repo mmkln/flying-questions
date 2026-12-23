@@ -17,6 +17,8 @@
   padding: 0 6px;
   cursor: pointer;
 }
+.reader-toolbar .reader-anchor[aria-pressed=true] { background: var(--wash); color: var(--accent); border-radius: 50%; }
+.reader-toolbar .reader-anchor[aria-pressed=false] { color: var(--muted); }
 .reader-toolbar button:disabled { opacity: .35; cursor: default; }
 .reader-toolbar button:not([role]):enabled:hover, .reader-toolbar [aria-pressed=true] { background: var(--wash); border-radius: 12px; }
 .reader-toolbar svg { width: 20px; height: 20px; vertical-align: middle; }
