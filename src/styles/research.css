@@ -1,18 +1,31 @@
-.reading-column .research-context {margin-top:24px;display:grid;gap:4px}
-.instructions-label,.reading-column .research-context-thoughts-label {font:500 19px var(--book);color:var(--ink);text-transform:none;letter-spacing:normal}
-.instructions-label::after {content:"Optional";font:15px system-ui;color:var(--muted);margin-left:10px}
-#app .research-context-note {border:1px solid var(--line);border-radius:10px;padding:14px;background:transparent;color:var(--ink);font:16px/1.5 system-ui;min-width:0;resize:vertical}
-#app .research-context-note:focus {border-color:var(--accent);box-shadow:none}
-.research-context-editable,.research-context-thoughts {min-width:0;grid-template-columns:minmax(0,1fr)}
-.reading-column .research-context-thoughts-header {justify-content:space-between}
-.research-context-thoughts-label:empty {display:none}
-#app .research-context :is(.research-context-add-thoughts,.research-context-toggle,.research-context-remove-thought) {min-height:44px;padding:0;background:none;color:var(--accent);font:500 16px system-ui;border:none;text-align:left}
-#app .research-context .research-context-remove-thought {width:44px;text-align:right;font-size:24px}
-#app .research-context-thought {background:none;border:none;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto}
-#app .research-context-thought-text {white-space:normal;font:16px/1.5 var(--book);color:var(--ink);overflow-wrap:anywhere}
-#app .research-context-summary,.graph-hint {color:var(--muted);font-size:15px;line-height:1.6}
-@media(max-width:480px){.reading-column .research-context-thoughts-label {font-size:15px}.research-context-thought-kind{display:none}}
-#app .research-context-add-thoughts:only-child,.research-context-thoughts-label:empty + button {margin-left:0}
-#app .research-context-thought {grid-template-columns:24px minmax(0,1fr) auto auto}
-.research-context-thought::before {content:"";background:var(--accent);width:21px;height:21px;mask:url('../assets/thought.svg') center/contain no-repeat}
-@media(max-width:480px){#app .research-context-thought{grid-template-columns:22px minmax(0,1fr) auto}}
+.research-context { display: grid; margin-top: 24px; gap: 6px; min-width: 0 }
+.instructions-label, .research-context-thoughts-label { font: 500 18px var(--book) }
+.research-context-editable, .research-context-thoughts { display: grid; min-width: 0; gap: 12px; grid-template-columns: minmax(0,1fr) }
+.research-context-note {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--muted) 65%, transparent);
+  border-radius: 10px;
+  padding: 14px;
+  background: transparent;
+  font: 16px/1.5 var(--ui);
+  min-width: 0;
+  resize: vertical;
+}
+.research-context-thoughts-header { display: flex; justify-content: space-between; gap: 8px; align-items: center }
+.research-context-thoughts-label:empty { display: none }
+.research-context button { min-height: 44px; text-align: left; color: var(--accent); font: 500 17px var(--book) }
+.research-context-add-thoughts { display: flex; align-items: center; gap: 6px; white-space: nowrap }
+.research-context .research-context-remove-thought { width: 44px; text-align: right; font-size: 24px }
+.research-context ul { list-style: none; padding: 0; margin: 0 }
+.research-context-thought { display: grid; grid-template-columns: 24px minmax(0,1fr) auto auto; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); padding-block: 8px }
+.research-context-thought-text { font: 16px/1.5 var(--book); overflow-wrap: anywhere }
+.research-context-summary, .graph-hint, .research-context-thought-kind { color: var(--muted); font-size: 15px; line-height: 1.6 }
+.research-context-summary { white-space: pre-wrap }
+.research-context-summary li { margin-top: 12px; border-left: 2px solid var(--line); padding-left: 12px }
+.research-context-thought::before { content:""; background:var(--accent); width:21px; height:21px; mask:url('../assets/thought.svg') center/contain no-repeat }
+@media (max-width:480px) {
+  .research-context-thoughts-label { font-size: 14px }
+  .research-context-thought-kind { display: none }
+  .research-context-thought { grid-template-columns: 22px minmax(0,1fr) auto }
+  .research-context button { font-size: 16px }
+}

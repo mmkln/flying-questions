@@ -1,7 +1,7 @@
 import { editorialRun, questionTitle } from './question-content.js';
 import { hasAnchor } from './anchors.js';
 import { createContextMenu } from './context-menu.js';
-import { createAnchorIcon, createSearchIcon, createFilterIcon } from './icons.js';
+import { createAnchorIcon, createSearchIcon, createFilterIcon, createClockIcon, createResearchIcon, createAlertIcon } from './icons.js';
 import {
   getQuestionStatusFilterLabel,
   QuestionScope,
@@ -18,6 +18,11 @@ const tabs = [
   [QuestionStatusFilter.CLOSED, 'Answered'],
 ];
 
+export function shouldShowAttention(query, counts) {
+  return counts.status.failed > 0 &&
+    [QuestionStatusFilter.ALL, QuestionStatusFilter.ACTIVE].includes(query.status);
+}
+
 export function rowPreview(question, filter) {
   const run = question.workflow?.latest_run;
   if (filter === QuestionStatusFilter.DRAFT_READY) return editorialRun(question)?.summary?.trim() || previewText(run?.draft);
@@ -25,7 +30,7 @@ export function rowPreview(question, filter) {
   const label = getWorkflowLabel(question.workflow, 'list');
   const queued = question.workflow?.queued_at;
   if (filter !== QuestionStatusFilter.ACTIVE) return label;
-  const date = formatQuestionDate(queued || question.created_at);
+  const date = formatQuestionDate(queued || question.created_at, true);
   return date ? label + ' · ' + date : label;
 }
 
@@ -39,13 +44,14 @@ const statusFilterOptions = [
   QuestionStatusFilter.CLOSED,
 ];
 
-export function formatQuestionDate(value) {
+export function formatQuestionDate(value, withYear = false) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
 
   return new Intl.DateTimeFormat(undefined, {
     month: 'short',
     day: 'numeric',
+    year: withYear ? 'numeric' : undefined,
   }).format(date);
 }
 
@@ -110,7 +116,12 @@ function createQuestionRowView({ onSelect } = {}) {
     article.dataset.state = question.workflow?.status || 'ready';
 
     const label = rowPreview(question, filter);
-    workflow.textContent = label || '';
+    if (workflow.textContent !== (label || '') || workflow.dataset.state !== article.dataset.state) {
+      workflow.dataset.state = article.dataset.state;
+      workflow.textContent = label || '';
+      if (article.dataset.state === QuestionStatusFilter.QUEUED) workflow.prepend(createClockIcon());
+      if (article.dataset.state === QuestionStatusFilter.IN_PROGRESS) workflow.prepend(createResearchIcon());
+    }
     workflow.hidden = !label;
 
     const dateValue = filter === QuestionStatusFilter.DRAFT_READY
@@ -256,12 +267,20 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   const failed = document.createElement('button');
   failed.className = 'library-failed';
   failed.onclick = () => requestQueryChange({ status: QuestionStatusFilter.FAILED });
-  listControls.append(tabBar, failed, anchored, filterContainer);
+  const attentionText = document.createElement('span');
+  failed.append(createAlertIcon(), attentionText);
+  const utilities = document.createElement('div');
+  utilities.className = 'library-utilities';
+  utilities.append(failed, anchored, filterContainer);
+  listControls.append(tabBar, utilities);
   const heading = document.createElement('h2');
   const count = document.createElement('span');
   heading.className = 'library-heading';
   resultSummary.classList.add('sr-only');
-  toolbar.append(heading, listControls, resultSummary);
+  const hero = document.createElement('div');
+  hero.className = 'library-hero';
+  hero.append(heading);
+  toolbar.append(hero, listControls, resultSummary);
 
   results.append(emptyState, list);
   element.append(toolbar, results);
@@ -335,8 +354,8 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
       button.textContent = value === QuestionStatusFilter.DRAFT_READY ? name + ' ' + counts.status[value] : name;
       button.setAttribute('aria-pressed', String(value === query.status));
     }
-    failed.hidden = !counts.status.failed || query.status === QuestionStatusFilter.FAILED;
-    failed.textContent = 'Needs attention · ' + counts.status.failed;
+    failed.hidden = !shouldShowAttention(query, counts);
+    attentionText.textContent = 'Needs attention · ' + counts.status.failed;
     filterTrigger.classList.toggle('has-active-filter', Boolean(summary));
     filterTrigger.setAttribute(
       'aria-label',
@@ -360,6 +379,7 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
     }
 
     const label = tabs.find(([key]) => key === query.status)?.[1];
+    list.dataset.view = query.status;
     count.textContent = questions.length.toLocaleString();
     heading.replaceChildren(query.status === 'all' ? 'Questions' : label || getQuestionStatusFilterLabel(query.status), count);
     clearButton.hidden = !query.text;

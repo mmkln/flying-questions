@@ -1,3 +1,4 @@
+import { createPlusIcon } from './icons.js';
 import {
   hasResearchContext,
   MAX_RESEARCH_CONTEXT_THOUGHTS,
@@ -26,7 +27,8 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   const note = document.createElement('textarea');
   const thoughtsHeader = document.createElement('div');
   const thoughtsLabel = document.createElement('p');
-  const addThoughts = createButton('+ Add thoughts', 'research-context-add-thoughts');
+  const addThoughts = createButton('Add thoughts', 'research-context-add-thoughts');
+  addThoughts.prepend(createPlusIcon());
   const thoughts = document.createElement('ul');
   const summary = document.createElement('div');
   let value = normalizeResearchContext();
@@ -150,9 +152,10 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
     getValue() {
       return normalizeResearchContext(value);
     },
-    setMode(nextMode) {
+    setMode(nextMode, { showInstructions = false } = {}) {
       mode = nextMode;
       if (mode !== 'editable') expanded = false;
+      else if (showInstructions) expanded = true;
       render();
     },
     setValue(nextValue) {

@@ -1,3 +1,4 @@
+import { createCheckIcon, createChevronIcon, createSearchIcon } from './icons.js';
 import { normalizeResearchContext, MAX_RESEARCH_CONTEXT_THOUGHTS } from './research-context.js';
 
 function compactText(value) {
@@ -35,7 +36,7 @@ export function createThoughtPicker({
   close.type = 'button';
   close.className = 'thought-picker-close';
   close.setAttribute('aria-label', 'Close');
-  close.textContent = '×';
+  close.append(createChevronIcon('left'));
   header.append(title, close);
   search.type = 'search';
   search.className = 'thought-picker-search';
@@ -53,7 +54,10 @@ export function createThoughtPicker({
   done.textContent = 'Done';
   header.append(done);
   footer.append(count);
-  form.append(header, search, scope, status, list, footer);
+  const searchBox = document.createElement('div');
+  searchBox.className = 'thought-search-box';
+  searchBox.append(createSearchIcon(), search);
+  form.append(header, searchBox, scope, status, list, footer);
   dialog.append(form);
   document.body.append(dialog);
 
@@ -83,7 +87,7 @@ export function createThoughtPicker({
       button.classList.toggle('is-selected', isSelected);
       button.setAttribute('aria-pressed', String(isSelected));
       check.className = 'thought-picker-check';
-      check.textContent = isSelected ? '✓' : '';
+      if (isSelected) check.append(createCheckIcon());
       copy.className = 'thought-picker-copy';
       copy.textContent = compactText(thought.text);
       kind.className = 'thought-picker-kind';
@@ -98,7 +102,9 @@ export function createThoughtPicker({
             thoughts: [...selected, thought],
           }).thoughts;
         }
+        const index = Array.from(list.children).indexOf(item);
         renderList(thoughts, emptyMessage);
+        list.children[index]?.querySelector('button').focus({ preventScroll: true });
         renderCount();
       });
       item.append(button);
@@ -155,7 +161,8 @@ export function createThoughtPicker({
     search.value = '';
     renderCount();
     if (!dialog.open) dialog.showModal();
-    search.focus();
+    // Keep the keyboard out of the way when browsing linked thoughts on touch devices.
+    if (window.matchMedia('(pointer: fine)').matches) search.focus();
     await showResults(
       (options) => loadSuggestions?.(questionId, options) || [],
       {

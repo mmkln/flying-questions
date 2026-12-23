@@ -1,3 +1,4 @@
+import { createPlusIcon } from './icons.js';
 import { createQuestionRefresh } from './question-refresh.js';
 import {
   API_URL,
@@ -41,6 +42,8 @@ import '@fontsource-variable/literata';
 import '@fontsource-variable/literata/wght-italic.css';
 import './styles.css';
 import './styles/tokens.css';
+import './styles/shell.css';
+import './styles/artwork.css';
 import './styles/controls.css';
 import './styles/dialogs.css';
 import './styles/research.css';
@@ -121,7 +124,7 @@ function applyTheme() {
   document.documentElement.dataset.themeMode = themeMode;
   document.querySelector('meta[name="theme-color"]')?.setAttribute(
     'content',
-    resolvedTheme === ThemeMode.DARK ? '#1b161a' : '#fcfaf6',
+    resolvedTheme === ThemeMode.DARK ? '#241923' : '#fcf8f5',
   );
   renderThemeButton();
 }
@@ -274,7 +277,9 @@ function createShell({ account = null, sessionChecking = false } = {}) {
   toolbarLeading.className = 'app-toolbar-leading';
   toolbarActions.className = 'app-toolbar-actions';
   title.className = 'app-title';
-  title.textContent = 'Questions';
+  const prefix = document.createElement('span');
+  prefix.textContent = 'Flying ';
+  title.append(prefix, 'Questions');
   main.className = 'app-main';
   toolbarLeading.append(title);
   if (!account) {
@@ -318,7 +323,7 @@ function createNewQuestionButton() {
   button.type = 'button';
   button.setAttribute('aria-label', 'New question');
   plus.className = 'new-question-plus';
-  plus.textContent = '+';
+  plus.append(createPlusIcon());
   plus.setAttribute('aria-hidden', 'true');
   label.className = 'new-question-label';
   label.textContent = 'New question';

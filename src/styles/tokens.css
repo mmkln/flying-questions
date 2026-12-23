@@ -1,18 +1,33 @@
 :root {
-  color-scheme:light;
-  --paper:#fcfaf6; --panel:#fffdfa; --ink:#291d25; --muted:#74676c;
-  --accent:#78314c; --solid:#702b45; --line:#e6ddd9; --wash:#f7eeee;
-  --attention:#ae4936; --sun:#d9755e; --reader-width:740px;
-  --book:"Literata Variable",Georgia,serif;
-  --landscape:url('../assets/landscape-light.webp');
+  color-scheme: light;
+  --paper: #fcf8f5;
+  --panel: #fffaf7;
+  --ink: #301326;
+  --muted: #765f68;
+  --accent: #820e32;
+  --solid: #781431;
+  --line: #e4d7d4;
+  --wash: #f7ecee;
+  --attention: #ad432f;
+  --sun: #f78b79;
+  --book: "Literata Variable", Georgia, serif;
+  --ui: system-ui, sans-serif;
+  --gutter: clamp(20px, 5vw, 64px);
+  --library-width: 1240px;
+  --reader-width: 860px;
+  --landscape: url('../assets/landscape-light.webp');
 }
 html[data-theme="dark"] {
-  color-scheme:dark;
-  --paper:#1b161a; --panel:#261e24; --ink:#f5ede7; --muted:#bdabb1;
-  --accent:#e4a5b8; --solid:#91405b; --line:#403039; --wash:#34242d;
-  --attention:#ec9588; --landscape:url('../assets/landscape-dark.webp');
+  color-scheme: dark;
+  --paper: #241923;
+  --panel: #30212d;
+  --ink: #fff4ef;
+  --muted: #c8abb4;
+  --accent: #ed9eaa;
+  --solid: #91405b;
+  --attention: #ee9b9d;
+  --line: #503741;
+  --wash: #39232f;
+  --sun: #ec9588;
+  --landscape: url('../assets/landscape-dark.webp');
 }
-html:root, html:root body { background:var(--paper); color:var(--ink); }
-body { min-height:0; }
-[hidden], #app [hidden] { display:none !important; }
-:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }

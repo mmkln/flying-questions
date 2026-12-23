@@ -4,6 +4,8 @@ import { createContextMenu } from './context-menu.js';
 import {
   createAnchorIcon,
   createClipIcon,
+  createChevronIcon,
+  createAlertIcon,
   createMoreIcon,
 } from './icons.js';
 import {
@@ -30,9 +32,9 @@ export function createQuestionInspector({
     <header class="reader-toolbar">
       <button class="library-back"></button>
       <nav aria-label="Questions">
-        <button aria-label="Previous question">‹</button>
+        <button aria-label="Previous question"></button>
         <span aria-live="polite"></span>
-        <button aria-label="Next question">›</button>
+        <button aria-label="Next question"></button>
       </nav>
       <div class="reader-actions">
         <button class="reader-anchor"></button>
@@ -48,7 +50,10 @@ export function createQuestionInspector({
     <div class="reading-scroll">
       <div class="reading-column">
         <p class="reading-meta"></p>
-        <div class="reading-heading"><h1 tabindex="-1"></h1></div>
+        <div class="reading-heading">
+          <h1 id="question-heading" tabindex="-1"></h1>
+          <button class="heading-toggle" aria-controls="question-heading" aria-expanded="false" hidden>Show full question</button>
+        </div>
         <div class="research-state"><h2></h2><p></p></div>
         <p class="snapshot-warning" role="status" hidden>This draft answers an earlier version of your question. Notes will use that version.</p>
         <details><summary></summary><p role="status"></p><p class="original-question"></p></details>
@@ -68,6 +73,29 @@ export function createQuestionInspector({
   const back = find('.library-back');
   const previous = find('nav button');
   const next = find('nav button:last-child');
+  previous.append(createChevronIcon('up'));
+  next.append(createChevronIcon('down'));
+  find('.research-state').prepend(createAlertIcon());
+  const expand = find('.heading-toggle');
+  function setExpanded(value) {
+    title.classList.toggle('is-expanded', value);
+    expand.setAttribute('aria-expanded', String(value));
+    expand.textContent = value ? 'Show less' : 'Show full question';
+    if (!value) {
+      expand.hidden = title.scrollHeight <= title.clientHeight + 1;
+    }
+  }
+  expand.onclick = () => {
+    const collapsing = title.classList.contains('is-expanded');
+    setExpanded(!collapsing);
+    if (collapsing) scroll.scrollTop = 0;
+  };
+  if (typeof ResizeObserver !== 'undefined') {
+    const observer = new ResizeObserver(() => {
+      if (!element.hidden && !title.classList.contains('is-expanded')) setExpanded(false);
+    });
+    observer.observe(title);
+  }
   const nextDraft = find('.reader-next');
   const anchor = find('.reader-anchor');
   const size = find('.reader-size');
@@ -148,17 +176,21 @@ export function createQuestionInspector({
     const isDraft = state === DETAIL_STATE.REVIEW_DRAFT;
     element.hidden = false;
     error.hidden = true;
-    back.textContent = draftList ? '‹ Drafts' : '‹ Library';
+    back.replaceChildren(createChevronIcon('left'), draftList ? 'Drafts' : 'Library');
+    element.dataset.state = state;
     title.textContent = questionTitle(question);
     const changed = isDraft && question.workflow.latest_run.question_changed;
     find('.snapshot-warning').hidden = !changed;
     find('.review-hint').hidden = state !== DETAIL_STATE.READY_FOR_RESEARCH;
-    find('summary').replaceChildren(createClipIcon(), isDraft ? 'Original question & context' : 'Research context');
+    const saved = researchContextFromWorkflow(question.workflow);
+    const count = saved.thoughts.length;
+    const contextLabel = count ? 'Context · ' + count + (count === 1 ? ' thought' : ' thoughts') : 'Context';
+    find('summary').replaceChildren(createClipIcon(), isDraft ? contextLabel : 'Research context');
     find('.original-question').textContent = '';
     column.dataset.state = state;
     reader.render(draft || answer?.text || '');
     const minutes = readingMinutes(reader.element.textContent);
-    title.classList.toggle('long-title', title.textContent.length > 100);
+    setExpanded(false);
     find('.reading-meta').textContent = [
       isDraft ? 'AI draft' : null,
       formatQuestionDate(isDraft && question.workflow.latest_run.finished_at || question.created_at),
@@ -167,12 +199,11 @@ export function createQuestionInspector({
     find('.research-state').hidden = state === DETAIL_STATE.READY_FOR_RESEARCH || !presentation.title || state === DETAIL_STATE.ANSWER;
     find('h2').textContent = presentation.title || '';
     find('.research-state p').textContent = presentation.description || '';
-    const saved = researchContextFromWorkflow(question.workflow);
     const readOnly = contextMode === DETAIL_CONTEXT_MODE.SUMMARY;
     if (readOnly) details.append(context.element);
     else column.insertBefore(context.element, reader.element);
     context.setValue(readOnly ? (isDraft ? {} : saved) : drafts.get(question.id) ?? saved);
-    context.setMode(contextMode);
+    context.setMode(contextMode, { showInstructions: state === DETAIL_STATE.FAILED });
     details.hidden = !readOnly;
     details.open = false;
     message.textContent = '';
@@ -249,7 +280,9 @@ export function createQuestionInspector({
     if (updated && !busy) {
       const top = scroll.scrollTop;
       const focused = document.activeElement;
+      const expanded = title.classList.contains('is-expanded');
       open(updated, draftList);
+      if (expanded) setExpanded(true);
       scroll.scrollTop = top;
       if (focused?.isConnected && focused !== document.body) focused.focus({preventScroll: true});
     } else renderControls();

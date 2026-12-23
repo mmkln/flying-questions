@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   getActiveFilterSummary,
   isQuestionSelected,
+  shouldShowAttention,
 } from './questions-list.js';
 
 test('marks only the selected question as current', () => {
@@ -20,4 +21,11 @@ test('summarizes only the active filters in the toolbar', () => {
     getActiveFilterSummary({ scope: 'anchored', status: 'draft_ready' }),
     'Anchored · Draft ready',
   );
+});
+
+test('only All and In progress surface pending failures', () => {
+  for (const status of ['all','active','draft_ready','closed','failed','queued','ready']) {
+    assert.equal(shouldShowAttention({status}, {status:{failed:1}}), ['all','active'].includes(status));
+    assert.equal(shouldShowAttention({status}, {status:{failed:0}}), false);
+  }
 });
