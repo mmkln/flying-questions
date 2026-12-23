@@ -1,5 +1,5 @@
 .app-shell:has(.detail-page:not([hidden])) { padding: 0; grid-template-rows: minmax(0,1fr); }
-.detail-page { height: 100%; display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.detail-page { height: 100%; min-width:0; display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
 .reader-toolbar, .reader-toolbar nav, .reader-actions, .reader-dock { display: flex; align-items: center; }
 .reader-toolbar {
   justify-content: space-between;
@@ -25,11 +25,25 @@
 .reader-toolbar nav button { font-size: 24px; }
 .library-back { text-align: left; width: 126px; }
 .reading-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
-.reading-column { width: min(100% - 24px, 680px); margin: auto; padding: clamp(24px,6vh,72px) 0 56px; overflow-wrap: anywhere; }
+.reading-column { width:min(100% - 24px,var(--reader-width)); margin: auto; padding: clamp(24px,6vh,72px) 0 56px; overflow-wrap: anywhere; }
 .reading-meta, .reading-column summary { font-size: 14px; color: var(--muted); }
-.reading-meta::before { content: ''; display: inline-block; background: var(--accent); width: 8px; height: 8px; border-radius: 50%; margin-right: 10px; }
-.reading-column h1 { font: 540 clamp(25px,3vw,38px)/1.32 var(--book); letter-spacing: -.025em; margin: 18px 0; white-space: pre-wrap; outline: none; }
-.reading-column .long-title { font-size: clamp(21px,2.3vw,29px); }
+.reading-meta::before { content: ''; display: inline-block; background: var(--sun); width: 9px; height: 8px; border-radius: 50%; margin-right: 10px; }
+.reading-heading {position:relative;isolation:isolate;}
+.reading-heading::before {right:max(-310px,calc((var(--reader-width) - 92vw)/2));width:min(30vw,410px);height:140%;top:-20%}
+.reading-heading:has(.long-title)::before {display:none}
+.reading-heading h1 {max-width:80%;text-wrap:balance;font:500 clamp(27px,3.4vw,42px)/1.23 var(--book); letter-spacing: -.025em; margin: 18px 0; white-space: pre-wrap; outline: none; }
+.reading-heading .long-title {max-width:none;font-size:clamp(22px,2.3vw,28px);line-height:1.35}
+@media(max-width:1100px) {.reading-heading::before {display:none}.reading-heading h1 {max-width:none}}
+.reading-column details summary {display:flex;gap:10px;align-items:center;color:var(--muted);list-style:none}
+.reading-column summary::-webkit-details-marker {display:none}
+.reading-column summary svg {width:18px}
+.reading-column summary::after {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.reading-column details[open] summary::after {transform:rotate(225deg)}
+.original-question,.snapshot-warning {line-height:1.6;white-space:pre-wrap;margin:12px 0}
+.snapshot-warning,[data-state=failed] .research-state h2 {color:var(--attention)}
+.question-reader > p:first-child {font-size:1.12em;line-height:1.55}
+.reading-scroll {min-width:0;overflow-x:hidden}
+
 .reading-column summary { cursor: pointer; color: var(--accent); padding: 10px 0; }
 .reading-column details .question-inspector-section-label { display: none; }
 .research-state { margin: 32px 0 16px; }
@@ -49,22 +63,44 @@
 .reader-footer:has(.reader-dock[hidden]):has([role=alert][hidden]) { display:none; }
 .reader-footer [role=alert] { padding: 10px; }
 .reader-dock {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  box-shadow: 0 6px 24px #321f3112;
-  padding: 6px;
-  margin: 8px auto 0;
-  width: fit-content;
-  border-radius: 40px;
-  font-size: 15px;
+  margin:auto; width:min(100% - 24px,var(--reader-width));
+  border-top:1px solid var(--line);padding:16px 0 0;gap:10px;font-size:16px;
 }
-.reader-dock button { padding: 0 18px; border-radius: 32px; min-height: 44px; }
-.reader-dock .question-inspector-primary { background: var(--solid); box-shadow: none; }
+.review-hint {color:var(--muted);font-size:14px}
+.reader-dock button {padding:0 18px;border-radius:10px;min-height:44px}
+.reader-dock .reader-next {padding:0;font-weight:550}
+#app .reader-dock .question-inspector-primary {margin-left:auto;background:var(--solid);color:white;box-shadow:none;font-size:16px;font-weight:500}
 .reader-dock button:hover { filter: brightness(1.16); }
 @media(max-width: 560px) {
   .reader-toolbar { min-height: 50px; font-size: 13px; }
-  .library-back { width: auto; }
+  .library-back {width:auto}
+  .review-hint {display:none}
+  .reader-dock {width:100%;padding-top:10px}
+  #app .reader-dock .question-inspector-primary {font-size:14px;flex:1}
+  .reading-column {padding-top:22px}
+  .reader-toolbar nav {font-size:12px}
+  .reader-actions {gap:0}
+  .reader-toolbar button:not([role]) {font-size:14px}
+  .reader-toolbar nav button:not([role]) {font-size:22px}
   .reader-toolbar button:not([role]) { min-width: 34px; padding: 0 4px; }
   .reader-dock button { font-size: 14px; padding: 0 12px; }
   .reading-column { width: calc(100% - 12px); }
 }
+.reader-dock [data-action="create-answer"]::before {
+  content:"";display:inline-block;width:19px;height:19px;margin-right:9px;vertical-align:-3px;
+  background:currentColor;mask:url('../assets/note.svg') center/contain no-repeat;
+}
+.reading-column[data-state=failed] .research-state {text-align:center}
+.reading-column[data-state=failed] .research-state::before {content:"!";display:block;width:34px;height:34px;line-height:34px;border:2px solid;border-radius:50%;margin:16px auto;color:var(--attention)}
+@media(min-width:1101px) {
+  .detail-page:has([data-state=ready_for_research]) {--reader-width:min(90vw,1080px)}
+  [data-state=ready_for_research] .reading-heading h1 {max-width:62%}
+  [data-state=ready_for_research] .reading-heading::before {right:0;width:40%}
+  .detail-page:has([data-state=ready_for_research]) .reader-dock {width:var(--reader-width)}
+}
+@media(max-width:560px) {
+  .reading-column[data-state=failed] .reading-heading::before {display:block;position:static;width:100%;height:86px;order:1;background-size:100% auto}
+  .reading-column[data-state=failed] .reading-heading {display:flex;flex-direction:column}
+  .reader-toolbar button:not([role]) {min-width:40px}
+}
+@media(max-width:365px) {.reader-toolbar button:not([role]) {min-width:32px}}

@@ -1,4 +1,4 @@
-import { normalizeResearchContext } from './research-context.js';
+import { normalizeResearchContext, MAX_RESEARCH_CONTEXT_THOUGHTS } from './research-context.js';
 
 function compactText(value) {
   return String(value || '').trim() || 'Untitled thought';
@@ -39,9 +39,9 @@ export function createThoughtPicker({
   header.append(title, close);
   search.type = 'search';
   search.className = 'thought-picker-search';
-  search.placeholder = 'Search your thoughts';
+  search.placeholder = 'Search all thoughts';
   search.autocomplete = 'off';
-  search.setAttribute('aria-label', 'Search your thoughts');
+  search.setAttribute('aria-label', 'Search all thoughts');
   scope.className = 'thought-picker-scope';
   status.className = 'thought-picker-status';
   status.hidden = true;
@@ -51,7 +51,8 @@ export function createThoughtPicker({
   done.type = 'button';
   done.className = 'thought-picker-done';
   done.textContent = 'Done';
-  footer.append(count, done);
+  header.append(done);
+  footer.append(count);
   form.append(header, search, scope, status, list, footer);
   dialog.append(form);
   document.body.append(dialog);
@@ -87,11 +88,12 @@ export function createThoughtPicker({
       copy.textContent = compactText(thought.text);
       kind.className = 'thought-picker-kind';
       kind.textContent = thought.kind || 'thought';
-      button.append(check, copy, kind);
+      button.disabled = !isSelected && selected.length >= MAX_RESEARCH_CONTEXT_THOUGHTS;
+      button.append(copy, kind, check);
       button.addEventListener('click', () => {
         if (isSelected) {
           selected = selected.filter(({ id }) => id !== thought.id);
-        } else if (selected.length < 12) {
+        } else if (selected.length < MAX_RESEARCH_CONTEXT_THOUGHTS) {
           selected = normalizeResearchContext({
             thoughts: [...selected, thought],
           }).thoughts;
@@ -99,12 +101,13 @@ export function createThoughtPicker({
         renderList(thoughts, emptyMessage);
         renderCount();
       });
+      item.append(button);
       list.append(item);
     }
   }
 
   function renderCount() {
-    count.textContent = selected.length ? `${selected.length} selected` : 'Select up to 12';
+    count.textContent = `${selected.length} of ${MAX_RESEARCH_CONTEXT_THOUGHTS} selected`;
   }
 
   async function showResults(
@@ -156,7 +159,7 @@ export function createThoughtPicker({
     await showResults(
       (options) => loadSuggestions?.(questionId, options) || [],
       {
-        label: 'Related thoughts',
+        label: 'Directly linked',
         empty: 'No directly connected thoughts. Search all thoughts instead.',
       },
     );
@@ -175,7 +178,7 @@ export function createThoughtPicker({
         void showResults(
           (options) => loadSuggestions?.(activeQuestionId, options) || [],
           {
-            label: 'Related thoughts',
+            label: 'Directly linked',
             empty: 'No directly connected thoughts. Search all thoughts instead.',
           },
         );

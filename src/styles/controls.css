@@ -1,0 +1,27 @@
+#app .question-search {display:flex;align-items:center;width:clamp(190px,19vw,300px);border:1px solid var(--line);border-radius:10px;position:relative}
+#app .question-search-input {padding:0;height:38px;min-width:0;flex:1;background:none;color:var(--ink);border:none;box-shadow:none;font-size:16px}
+.question-search:focus-within {outline:1px solid var(--accent)}
+.question-search button {color:var(--muted);background:none;border:none;cursor:pointer;display:grid;place-items:center;width:38px;height:38px}
+.question-search svg {width:19px}
+.question-search kbd {color:var(--muted);font:13px system-ui;margin-right:10px}
+.question-search .question-search-clear {position:static;transform:none;width:auto}
+#app :is(.account-popover,.question-filter-menu,.question-inspector-menu) {background:var(--panel);color:var(--ink);border-color:var(--line)}
+#app [role=menu] button {color:var(--ink);min-height:40px}
+#app [role=menu] button:is(:hover,:focus-visible,.is-active) {color:var(--accent);background:var(--wash)}
+#app .account-popover .theme-button {display:flex;width:100%;height:auto;gap:8px;box-shadow:none;border:0;background:none;justify-content:flex-start;border-radius:8px}
+.account-popover .theme-button::after {content:attr(title)}
+@media(max-width:760px) {
+  #app .question-search:not(:focus-within):has(input:placeholder-shown) {border:0;width:40px}
+  #app .question-search:not(:focus-within):has(input:placeholder-shown) input {position:absolute;width:1px;opacity:0}
+  .question-search kbd {display:none}
+  .app-toolbar:has(.question-search:focus-within,.question-search input:not(:placeholder-shown)) .app-toolbar-leading {display:none}
+  .app-toolbar-actions:has(.question-search:focus-within,.question-search input:not(:placeholder-shown)),#app .question-search {flex:1}
+  #app .question-search:not(:focus-within):has(input:placeholder-shown) {flex:none}
+  /* Keep iOS Safari from zooming in on field focus. */
+  body :is(input,textarea,select) {font-size:16px !important}
+}
+#app .question-filter-menu-item.is-active, #app [role=menu] button:hover {background:var(--wash);color:var(--accent)}
+#app .account-menu-divider {background:var(--line)}
+#app :is(.account-popover-copy small,.question-filter-menu-label,.empty-state,.status-message) {color:var(--muted)}
+#app .status-message {background:var(--panel);border-color:var(--line)}
+:root body :is(input,textarea) {caret-color:var(--accent)}

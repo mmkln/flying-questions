@@ -1,3 +1,4 @@
+import { questionTitle } from './question-content.js';
 import { hasAnchor } from './anchors.js';
 import {
   getQuestionResearchStatus,
@@ -61,7 +62,8 @@ export function selectQuestions(questions, query) {
       || hasAnchor(question);
     const matchesStatus = matchesQuestionStatus(question, normalized.status);
     const matchesText = !needle
-      || question.text.toLocaleLowerCase().includes(needle);
+      || question.text.toLocaleLowerCase().includes(needle)
+      || questionTitle(question).toLocaleLowerCase().includes(needle);
 
     return matchesScope && matchesStatus && matchesText;
   });

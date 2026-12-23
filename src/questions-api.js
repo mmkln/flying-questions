@@ -33,8 +33,11 @@ async function parseThoughtSyncResponse(response, fallbackMessage) {
   throw error;
 }
 
-export async function loadQuestions(apiUrl, accessToken) {
-  const response = await fetch(getQuestionsUrl(apiUrl), {
+export async function loadQuestions(apiUrl, accessToken, { ids, statusesOnly = false, signal } = {}) {
+  const path = statusesOnly ? apiUrl.replace(/\/$/, '') + '/questions/updates/' : getQuestionsUrl(apiUrl);
+  const url = ids ? path + '?ids=' + encodeURIComponent(ids.join(',')) : path;
+  const response = await fetch(url, {
+    signal,
     headers: {
       Accept: 'application/json',
       Authorization: `Bearer ${accessToken}`,
@@ -198,5 +201,5 @@ export async function loadRunContext(apiUrl, token, runId) {
   if (!response.ok) throw new Error('Could not load research context.');
   const run = await response.json();
   if (run.id !== runId) throw new Error('Unexpected research run.');
-  return { note: run.research_note_snapshot, thoughts: run.context_thoughts_snapshot };
+  return { question: run.question_snapshot, note: run.research_note_snapshot, thoughts: run.context_thoughts_snapshot };
 }

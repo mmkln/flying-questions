@@ -263,7 +263,7 @@ test('removes the navigation object only when it no longer has data', async (t) 
 test('reader loads frozen context for the selected run', async t => {
   t.mock.method(globalThis, 'fetch', async url => {
     assert.equal(url, '/api/v1/questions/runs/run-1/');
-    return Response.json({ id: 'run-1', research_note_snapshot: 'Original', context_thoughts_snapshot: [] });
+    return Response.json({ id: 'run-1', question_snapshot: 'Old?', research_note_snapshot: 'Original', context_thoughts_snapshot: [] });
   });
-  assert.deepEqual(await loadRunContext('/api/v1/', 'test', 'run-1'), { note: 'Original', thoughts: [] });
+  assert.deepEqual(await loadRunContext('/api/v1/', 'test', 'run-1'), { question: 'Old?', note: 'Original', thoughts: [] });
 });

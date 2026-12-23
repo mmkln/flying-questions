@@ -1,5 +1,6 @@
 import {
   hasResearchContext,
+  MAX_RESEARCH_CONTEXT_THOUGHTS,
   normalizeResearchContext,
 } from './research-context.js';
 
@@ -25,7 +26,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   const note = document.createElement('textarea');
   const thoughtsHeader = document.createElement('div');
   const thoughtsLabel = document.createElement('p');
-  const addThoughts = createButton('Add thoughts', 'research-context-add-thoughts');
+  const addThoughts = createButton('+ Add thoughts', 'research-context-add-thoughts');
   const thoughts = document.createElement('ul');
   const summary = document.createElement('div');
   let value = normalizeResearchContext();
@@ -37,7 +38,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   heading.textContent = 'Research context';
   toggle.setAttribute('aria-expanded', 'false');
   content.className = 'research-context-editable';
-  noteLabel.className = 'sr-only';
+  noteLabel.className = 'instructions-label';
   noteLabel.textContent = 'Instructions for AI';
   note.className = 'research-context-note';
   note.rows = 3;
@@ -52,7 +53,10 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   thoughts.className = 'research-context-thoughts';
   thoughts.setAttribute('aria-label', 'Selected thoughts');
   thoughtsHeader.append(thoughtsLabel, addThoughts);
-  content.append(noteLabel, note, thoughtsHeader, thoughts);
+  const hint = document.createElement('p');
+  hint.className = 'graph-hint';
+  hint.textContent = 'AI may also consider directly linked thoughts.';
+  content.append(noteLabel, note, thoughtsHeader, thoughts, hint);
   summary.className = 'research-context-summary';
   element.append(heading, toggle, content, summary);
 
@@ -71,7 +75,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
       item.append(text, kind);
 
       if (editable) {
-        const remove = createButton('Remove', 'research-context-remove-thought');
+        const remove = createButton('×', 'research-context-remove-thought');
         remove.setAttribute('aria-label', `Remove ${compactText(thought.text)} from context`);
         remove.addEventListener('click', () => {
           value = normalizeResearchContext({
@@ -113,22 +117,19 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
 
     element.hidden = mode === 'hidden';
     element.classList.toggle('is-summary', isSummary);
-    heading.hidden = canEdit && !expanded && !hasContext;
-    toggle.hidden = !canEdit;
-    toggle.textContent = expanded
-      ? 'Hide context'
-      : hasContext
-        ? 'Edit research context'
-        : 'Add research context';
+    heading.hidden = true;
+    toggle.hidden = !canEdit || expanded;
+    toggle.textContent = '+ Add instructions';
     toggle.setAttribute('aria-expanded', String(expanded));
-    content.hidden = !canEdit || !expanded;
+    content.hidden = !canEdit;
+    note.hidden = noteLabel.hidden = !expanded;
     summary.hidden = !isSummary || !hasContext;
     note.value = value.note;
     thoughtsLabel.textContent = value.thoughts.length
-      ? `Thoughts · ${value.thoughts.length}`
-      : 'Thoughts';
-    addThoughts.disabled = value.thoughts.length >= 12;
-    renderThoughts({ editable: canEdit && expanded });
+      ? `Added thoughts   ${value.thoughts.length} / ${MAX_RESEARCH_CONTEXT_THOUGHTS}`
+      : '';
+    addThoughts.disabled = value.thoughts.length >= MAX_RESEARCH_CONTEXT_THOUGHTS;
+    renderThoughts({ editable: canEdit });
     renderSummary();
   }
 
@@ -155,13 +156,12 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
       render();
     },
     setValue(nextValue) {
-      expanded = false;
       value = normalizeResearchContext(nextValue);
+      expanded = Boolean(value.note);
       render();
     },
     setThoughts(nextThoughts) {
       value = normalizeResearchContext({ ...value, thoughts: nextThoughts });
-      expanded = true;
       render();
     },
   };

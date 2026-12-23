@@ -52,3 +52,13 @@ export function createMoreIcon() {
     ['circle', { cx: '19', cy: '12', r: '1.25', fill: 'currentColor', stroke: 'none' }],
   ]);
 }
+export function createSearchIcon() {
+  return createOutlineIcon([['circle', {cx:10,cy:10,r:7}],['path',{d:'m15 15 6 6'}]]);
+}
+export function createFilterIcon() {
+  return createOutlineIcon([['path',{d:'M2 7h3m6 0h11M2 17h11m6 0h3'}],
+    ['circle',{cx:8,cy:7,r:3}],['circle',{cx:16,cy:17,r:3}]]);
+}
+export function createClipIcon() {
+  return createOutlineIcon([['path',{d:'M21 11 12 20A6 6 0 0 1 3.5 11.5l9-9a4 4 0 0 1 5.7 5.7l-9 9a2 2 0 0 1-2.8-2.8l8-8'}]]);
+}

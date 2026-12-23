@@ -1,7 +1,9 @@
+import { questionTitle, readingMinutes } from './question-content.js';
 import { hasAnchor } from './anchors.js';
 import { createContextMenu } from './context-menu.js';
 import {
   createAnchorIcon,
+  createClipIcon,
   createMoreIcon,
 } from './icons.js';
 import {
@@ -11,11 +13,10 @@ import {
 } from './question-detail-presentation.js';
 import { formatQuestionDate } from './questions-list.js';
 import { createResearchContextEditor } from './research-context-editor.js';
-import { researchContextFromWorkflow } from './research-context.js';
+import { hasResearchContext, researchContextFromWorkflow } from './research-context.js';
 import { createThoughtPicker } from './thought-picker.js';
 
 import { createQuestionReader } from './question-reader.js';
-import { hasResearchContext } from './research-context.js';
 
 export function createQuestionInspector({
   onToggleAnchor, onQueue, onMaterialize, onOpenAnswerNote, onEdit,
@@ -47,14 +48,16 @@ export function createQuestionInspector({
     <div class="reading-scroll">
       <div class="reading-column">
         <p class="reading-meta"></p>
-        <h1 tabindex="-1"></h1>
+        <div class="reading-heading"><h1 tabindex="-1"></h1></div>
         <div class="research-state"><h2></h2><p></p></div>
-        <details><summary>Research context</summary><p role="status"></p></details>
+        <p class="snapshot-warning" role="status" hidden>This draft answers an earlier version of your question. Notes will use that version.</p>
+        <details><summary></summary><p role="status"></p><p class="original-question"></p></details>
       </div>
     </div>
     <div class="reader-footer">
       <p role="alert" hidden></p>
       <div class="reader-dock">
+        <span class="review-hint">You review the draft before saving.</span>
         <button class="reader-next">Next draft →</button>
         <button class="question-inspector-primary"></button>
       </div>
@@ -123,6 +126,7 @@ export function createQuestionInspector({
     next.disabled = !nav.next || busy;
     nextDraft.hidden = !draftList || !nav.next;
     nextDraft.disabled = busy;
+    primary.dataset.action = presentation.primaryAction?.action || '';
     primary.hidden = !presentation.primaryAction;
     primary.textContent = presentation.primaryAction?.label || '';
     find('.reader-dock').hidden = nextDraft.hidden && primary.hidden;
@@ -145,13 +149,22 @@ export function createQuestionInspector({
     element.hidden = false;
     error.hidden = true;
     back.textContent = draftList ? '‹ Drafts' : '‹ Library';
-    title.textContent = question.text;
-    title.classList.toggle('long-title', question.text.length > 100);
+    title.textContent = questionTitle(question);
+    const changed = isDraft && question.workflow.latest_run.question_changed;
+    find('.snapshot-warning').hidden = !changed;
+    find('.review-hint').hidden = state !== DETAIL_STATE.READY_FOR_RESEARCH;
+    find('summary').replaceChildren(createClipIcon(), isDraft ? 'Original question & context' : 'Research context');
+    find('.original-question').textContent = '';
+    column.dataset.state = state;
+    reader.render(draft || answer?.text || '');
+    const minutes = readingMinutes(reader.element.textContent);
+    title.classList.toggle('long-title', title.textContent.length > 100);
     find('.reading-meta').textContent = [
       isDraft ? 'AI draft' : null,
       formatQuestionDate(isDraft && question.workflow.latest_run.finished_at || question.created_at),
+      minutes ? minutes + ' min read' : null,
     ].filter(Boolean).join('   ·   ');
-    find('.research-state').hidden = !presentation.title || state === DETAIL_STATE.ANSWER;
+    find('.research-state').hidden = state === DETAIL_STATE.READY_FOR_RESEARCH || !presentation.title || state === DETAIL_STATE.ANSWER;
     find('h2').textContent = presentation.title || '';
     find('.research-state p').textContent = presentation.description || '';
     const saved = researchContextFromWorkflow(question.workflow);
@@ -164,7 +177,6 @@ export function createQuestionInspector({
     details.open = false;
     message.textContent = '';
     contextLoaded = !isDraft;
-    reader.render(draft || answer?.text || '');
     renderControls();
     scroll.scrollTop = 0;
     title.focus({ preventScroll: true });
@@ -177,6 +189,7 @@ export function createQuestionInspector({
     try {
       const snapshot = await onLoadContext(presentation.runId);
       if (version !== revision) return;
+      find('.original-question').textContent = snapshot.question || current.text;
       context.setValue(snapshot);
       message.textContent = hasResearchContext(snapshot) ? '' : 'No additional context.';
       contextLoaded = true;
@@ -231,5 +244,16 @@ export function createQuestionInspector({
   }
   anchor.onclick = () => perform('anchor');
   primary.onclick = () => perform(presentation.primaryAction?.action);
-  return { element, open, close, reset() { close(); drafts.clear(); } };
+  function refresh(updated) {
+    if (!current) return;
+    if (updated && !busy) {
+      const top = scroll.scrollTop;
+      const focused = document.activeElement;
+      open(updated, draftList);
+      scroll.scrollTop = top;
+      if (focused?.isConnected && focused !== document.body) focused.focus({preventScroll: true});
+    } else renderControls();
+  }
+
+  return { element, open, close, refresh, isBusy: () => busy, reset() { close(); drafts.clear(); } };
 }

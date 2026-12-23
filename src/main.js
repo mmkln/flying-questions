@@ -1,3 +1,4 @@
+import { createQuestionRefresh } from './question-refresh.js';
 import {
   API_URL,
   beginLogin,
@@ -39,6 +40,10 @@ import { QuestionStatusFilter } from './question-query.js';
 import '@fontsource-variable/literata';
 import '@fontsource-variable/literata/wght-italic.css';
 import './styles.css';
+import './styles/tokens.css';
+import './styles/controls.css';
+import './styles/dialogs.css';
+import './styles/research.css';
 import './styles/library.css';
 import './styles/reader.css';
 
@@ -85,6 +90,14 @@ let disposeAccountMenu = () => {};
 let questionsMain = null;
 let questionsList = null;
 let questions = [];
+let refresh;
+document.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
+      && !selectedQuestionId && questionsList && !document.querySelector('dialog[open]')) {
+    event.preventDefault();
+    questionsList.focusSearch();
+  }
+});
 let listQuery = normalizeQuestionQuery();
 let themeMode = normalizeThemeMode(document.documentElement.dataset.themeMode);
 
@@ -108,7 +121,7 @@ function applyTheme() {
   document.documentElement.dataset.themeMode = themeMode;
   document.querySelector('meta[name="theme-color"]')?.setAttribute(
     'content',
-    resolvedTheme === ThemeMode.DARK ? '#0e0d14' : '#f7f6fb',
+    resolvedTheme === ThemeMode.DARK ? '#1b161a' : '#fcfaf6',
   );
   renderThemeButton();
 }
@@ -205,9 +218,11 @@ function createAccountMenu(account, { sessionChecking = false } = {}) {
     signOutButton.className = 'account-destructive';
     signOutButton.setAttribute('role', 'menuitem');
     signOutButton.textContent = 'Sign Out';
+    themeButton.setAttribute('role', 'menuitem');
     popover.append(
       identity,
       firstDivider,
+      themeButton,
       switchAccountButton,
       secondDivider,
       signOutButton,
@@ -244,6 +259,7 @@ function createAccountMenu(account, { sessionChecking = false } = {}) {
 }
 
 function createShell({ account = null, sessionChecking = false } = {}) {
+  refresh?.stop();
   disposeAccountMenu();
   const shell = document.createElement('div');
   const toolbar = document.createElement('header');
@@ -260,7 +276,11 @@ function createShell({ account = null, sessionChecking = false } = {}) {
   title.className = 'app-title';
   title.textContent = 'Questions';
   main.className = 'app-main';
-  toolbarLeading.append(themeButton, title);
+  toolbarLeading.append(title);
+  if (!account) {
+    themeButton.removeAttribute('role');
+    toolbarActions.append(themeButton);
+  }
 
   if (account) {
     toolbarActions.append(createNewQuestionButton());
@@ -402,9 +422,11 @@ function renderQuestions() {
       },
       onSelect: showQuestion,
     });
+    app.querySelector('.app-toolbar-actions').prepend(questionsList.search);
     questionsMain.replaceChildren(questionsList.element);
   }
 
+  refresh?.schedule();
   questionsList.render({
     questions: visibleQuestions(),
     query: listQuery,
@@ -452,6 +474,14 @@ async function persistQuestion(draft) {
     return savedQuestion;
   }
 
+  // Thought sync returns no workflow. Keep the warning accurate before the next inbox load.
+  const previous = questions.find(q => q.id === savedQuestion.id);
+  const run = previous?.workflow?.latest_run;
+  if (run && previous.text !== savedQuestion.text) {
+    savedQuestion.workflow = {
+      ...previous.workflow, latest_run: { ...run, question_changed: true },
+    };
+  }
   const mergedQuestion = replaceQuestion(savedQuestion);
   renderQuestions();
   return mergedQuestion;
@@ -477,7 +507,11 @@ async function refreshQuestions() {
 async function materializeQuestionAnswer(_question, runId) {
   const nextId = getQuestionNavigation(visibleQuestions(), _question.id).next?.id;
   await materializeQuestionDraft(API_URL, getAccessToken(), runId);
-  await refreshQuestions();
+  const [saved] = await loadQuestions(API_URL, getAccessToken(), { ids: [_question.id] });
+  if (saved?.id === _question.id) {
+    replaceQuestion(saved);
+    renderQuestions();
+  } else await refreshQuestions();
   if (selectedQuestionId === _question.id && listQuery.status === QuestionStatusFilter.DRAFT_READY) {
     const next = visibleQuestions().find(q => q.id === nextId);
     if (next) showQuestion(next);
@@ -501,6 +535,16 @@ function openMajomNote(noteId) {
 
 async function renderAuthenticated(account) {
   const main = createShell({ account });
+  refresh = createQuestionRefresh({
+    getQuestions: () => questions,
+    load: options => loadQuestions(API_URL, getAccessToken(), options),
+    apply(rows) {
+      if (!rows.length || document.querySelector('dialog[open]') || questionInspector.isBusy()) return;
+      for (const row of rows) replaceQuestion(row);
+      renderQuestions();
+      questionInspector.refresh(rows.find(row => row.id === selectedQuestionId));
+    },
+  });
   questionsMain = main;
   questionsList = null;
   renderLoading(main, 'Loading questions…');

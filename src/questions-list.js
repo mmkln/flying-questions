@@ -1,6 +1,7 @@
+import { editorialRun, questionTitle } from './question-content.js';
 import { hasAnchor } from './anchors.js';
 import { createContextMenu } from './context-menu.js';
-import { createAnchorIcon } from './icons.js';
+import { createAnchorIcon, createSearchIcon, createFilterIcon } from './icons.js';
 import {
   getQuestionStatusFilterLabel,
   QuestionScope,
@@ -19,13 +20,13 @@ const tabs = [
 
 export function rowPreview(question, filter) {
   const run = question.workflow?.latest_run;
-  if (filter === QuestionStatusFilter.DRAFT_READY) return previewText(run?.draft);
-  if (filter === QuestionStatusFilter.CLOSED) return previewText(run?.answer?.text) || 'Saved in Notes';
+  if (filter === QuestionStatusFilter.DRAFT_READY) return editorialRun(question)?.summary?.trim() || previewText(run?.draft);
+  if (filter === QuestionStatusFilter.CLOSED) return editorialRun(question)?.summary?.trim() || previewText(run?.answer?.text) || 'Saved in Notes';
   const label = getWorkflowLabel(question.workflow, 'list');
   const queued = question.workflow?.queued_at;
-  return filter === QuestionStatusFilter.ACTIVE && queued
-    ? label + ' · Requested ' + new Date(queued).toLocaleString()
-    : label;
+  if (filter !== QuestionStatusFilter.ACTIVE) return label;
+  const date = formatQuestionDate(queued || question.created_at);
+  return date ? label + ' · ' + date : label;
 }
 
 const statusFilterOptions = [
@@ -105,14 +106,20 @@ function createQuestionRowView({ onSelect } = {}) {
     if (isSelected) button.setAttribute('aria-current', 'true');
     else button.removeAttribute('aria-current');
 
-    text.textContent = question.text;
+    text.textContent = questionTitle(question);
+    article.dataset.state = question.workflow?.status || 'ready';
 
     const label = rowPreview(question, filter);
     workflow.textContent = label || '';
     workflow.hidden = !label;
 
-    date.dateTime = question.created_at;
-    date.textContent = formatQuestionDate(question.created_at);
+    const dateValue = filter === QuestionStatusFilter.DRAFT_READY
+      ? question.workflow?.latest_run?.finished_at || question.created_at : question.created_at;
+    workflow.title = filter === QuestionStatusFilter.ACTIVE && question.workflow?.queued_at
+      ? 'Requested ' + new Date(question.workflow.queued_at).toLocaleString() : '';
+    date.hidden = filter === QuestionStatusFilter.ACTIVE;
+    date.dateTime = dateValue;
+    date.textContent = formatQuestionDate(dateValue);
     anchor.hidden = !hasAnchor(question);
   }
 
@@ -181,7 +188,7 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   search.className = 'question-search';
   searchInput.className = 'question-search-input';
   searchInput.type = 'search';
-  searchInput.placeholder = 'Search questions';
+  searchInput.placeholder = 'Search';
   searchInput.autocomplete = 'off';
   searchInput.setAttribute('aria-label', 'Search questions');
   clearButton.className = 'question-search-clear';
@@ -218,7 +225,18 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   emptyState.hidden = true;
   list.className = 'questions-list';
   list.hidden = true;
-  search.append(searchInput, clearButton);
+  const searchButton = document.createElement('button');
+  searchButton.type = 'button';
+  searchButton.setAttribute('aria-label', 'Search questions');
+  searchButton.append(createSearchIcon());
+  const hint = document.createElement('kbd');
+  hint.textContent = navigator.platform.includes('Mac') ? '⌘K' : 'Ctrl K';
+  function focusSearch() {
+    searchInput.focus();
+  }
+  searchButton.onclick = focusSearch;
+  search.append(searchButton, searchInput, hint, clearButton);
+  filterTrigger.append(createFilterIcon());
   const tabBar = document.createElement('nav');
   tabBar.className = 'library-tabs';
   const buttons = tabs.map(([value, name]) => {
@@ -238,11 +256,12 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   const failed = document.createElement('button');
   failed.className = 'library-failed';
   failed.onclick = () => requestQueryChange({ status: QuestionStatusFilter.FAILED });
-  listControls.append(tabBar, anchored, filterContainer);
-  const decoration = document.createElement('div');
-  decoration.className = 'library-wave';
-  decoration.setAttribute('aria-hidden', 'true');
-  toolbar.append(search, decoration, listControls, resultSummary, failed);
+  listControls.append(tabBar, failed, anchored, filterContainer);
+  const heading = document.createElement('h2');
+  const count = document.createElement('span');
+  heading.className = 'library-heading';
+  resultSummary.classList.add('sr-only');
+  toolbar.append(heading, listControls, resultSummary);
 
   results.append(emptyState, list);
   element.append(toolbar, results);
@@ -310,7 +329,7 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
 
   function renderFilterMenu(query, counts) {
     const summary = getActiveFilterSummary(query);
-    filterTrigger.textContent = 'Filter';
+    filterTrigger.title = summary || 'Filter questions';
     anchored.setAttribute('aria-pressed', String(query.scope === QuestionScope.ANCHORED));
     for (const { button, value, name } of buttons) {
       button.textContent = value === QuestionStatusFilter.DRAFT_READY ? name + ' ' + counts.status[value] : name;
@@ -340,7 +359,11 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
       searchInput.value = query.text;
     }
 
+    const label = tabs.find(([key]) => key === query.status)?.[1];
+    count.textContent = questions.length.toLocaleString();
+    heading.replaceChildren(query.status === 'all' ? 'Questions' : label || getQuestionStatusFilterLabel(query.status), count);
     clearButton.hidden = !query.text;
+    hint.hidden = Boolean(query.text);
     renderFilterMenu(query, counts);
     resultSummary.textContent = formatResultCount(questions.length, query);
 
@@ -367,5 +390,5 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
     (button || searchInput).focus({ preventScroll: true });
     button?.scrollIntoView({ block: 'nearest' });
   }
-  return { element, render, restoreFocus };
+  return { element, render, restoreFocus, search, focusSearch };
 }

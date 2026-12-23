@@ -34,6 +34,12 @@ test('context survives navigation and a double click materializes a draft once',
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(save.mock.callCount(), 1);
   assert.equal(button.textContent, 'Open in Notes');
+  inspector.open({...b, text: 'Updated?', workflow: {status:'draft_ready', latest_run:{
+    draft:'Original answer', title:'Old?', question_changed:true,
+  }}});
+  assert.equal(root.querySelector('h1').textContent, 'Updated?');
+  assert.equal(root.querySelector('.snapshot-warning').hidden, false);
   inspector.open(a);
+  assert.equal(root.querySelector('.snapshot-warning').hidden, true);
   assert.equal(note.value, 'Use examples');
 });
