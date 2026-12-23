@@ -4,7 +4,6 @@ import test from 'node:test';
 import {
   DETAIL_CONTEXT_MODE,
   DETAIL_STATE,
-  DETAIL_VIEW_MODE,
   getQuestionDetailPresentation,
 } from './question-detail-presentation.js';
 
@@ -77,41 +76,20 @@ test('lets a failed question be retried without losing its context', () => {
   assert.equal(presentation.primaryAction.label, 'Try again');
 });
 
-test('switches a ready draft between preview and review modes', () => {
-  const question = questionWith('draft_ready', {
-    id: 'run-id',
-    draft: 'A proposed answer.',
-  });
-
-  assert.equal(
-    getQuestionDetailPresentation(question).state,
-    DETAIL_STATE.DRAFT_PREVIEW,
-  );
-  assert.equal(getQuestionDetailPresentation(question).title, 'Draft ready');
-  assert.equal(
-    getQuestionDetailPresentation(question, DETAIL_VIEW_MODE.REVIEW_DRAFT).state,
-    DETAIL_STATE.REVIEW_DRAFT,
-  );
-  assert.deepEqual(getQuestionDetailPresentation(question).primaryAction, {
-    action: 'review-draft',
-    label: 'Review draft',
-  });
+test('opens the draft immediately with read-only context and an explicit save', () => {
+  const question = questionWith('draft_ready', { id: 'run-id', draft: 'Answer' });
+  const result = getQuestionDetailPresentation(question);
+  assert.equal(result.state, DETAIL_STATE.REVIEW_DRAFT);
+  assert.equal(result.contextMode, DETAIL_CONTEXT_MODE.SUMMARY);
+  assert.deepEqual(result.primaryAction, { action: 'create-answer', label: 'Save to Notes' });
 });
 
-test('switches a saved answer into its local reader mode', () => {
-  const question = questionWith('closed', {
+test('legacy saved answers are readable without another save action', () => {
+  const result = getQuestionDetailPresentation(questionWith('closed', {
     answer: { id: 'answer-id', text: 'A saved answer.' },
-  });
-
-  assert.equal(
-    getQuestionDetailPresentation(question).state,
-    DETAIL_STATE.ANSWER_SAVED,
-  );
-  assert.equal(getQuestionDetailPresentation(question).title, 'Answer saved');
-  assert.equal(
-    getQuestionDetailPresentation(question, DETAIL_VIEW_MODE.ANSWER).state,
-    DETAIL_STATE.ANSWER,
-  );
+  }));
+  assert.equal(result.state, DETAIL_STATE.ANSWER);
+  assert.equal(result.primaryAction, null);
 });
 
 test('opens a Majom Note instead of rendering a remote answer as a thought', () => {

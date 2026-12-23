@@ -190,3 +190,13 @@ export async function setQuestionAnchor(
   });
   return parseThoughtSyncResponse(response, 'Could not update the anchor.');
 }
+
+export async function loadRunContext(apiUrl, token, runId) {
+  const response = await fetch(`${apiUrl.replace(/\/$/, '')}/questions/runs/${runId}/`, {
+    headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error('Could not load research context.');
+  const run = await response.json();
+  if (run.id !== runId) throw new Error('Unexpected research run.');
+  return { note: run.research_note_snapshot, thoughts: run.context_thoughts_snapshot };
+}

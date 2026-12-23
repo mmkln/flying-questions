@@ -82,6 +82,7 @@ test('normalizes an unknown status filter to all research states', () => {
 test('includes lifecycle counts for the filter menu', () => {
   assert.deepEqual(getQuestionCounts(questions).status, {
     all: 2,
+    active: 0,
     ready: 1,
     queued: 0,
     in_progress: 0,
@@ -89,4 +90,14 @@ test('includes lifecycle counts for the filter menu', () => {
     failed: 0,
     closed: 0,
   });
+});
+
+test('active groups queued and researching, respecting anchor and text', () => {
+  const items = ['queued', 'in_progress', 'closed'].map((status, i) => ({
+    ...questions[1], id: String(i), workflow: { status },
+  }));
+  assert.equal(getQuestionCounts(items).status.active, 2);
+  assert.deepEqual(selectQuestions([...items, questions[0]], {
+    scope: 'anchored', status: 'active', text: 'мислення',
+  }).map(q => q.id), ['0', '1']);
 });

@@ -1,12 +1,32 @@
 import { hasAnchor } from './anchors.js';
 import { createContextMenu } from './context-menu.js';
-import { createAnchorIcon, createQuestionIcon } from './icons.js';
+import { createAnchorIcon } from './icons.js';
 import {
   getQuestionStatusFilterLabel,
   QuestionScope,
   QuestionStatusFilter,
 } from './question-query.js';
 import { getWorkflowLabel } from './question-workflow.js';
+
+import { previewText } from './markdown.js';
+
+const tabs = [
+  [QuestionStatusFilter.ALL, 'All'],
+  [QuestionStatusFilter.DRAFT_READY, 'Drafts'],
+  [QuestionStatusFilter.ACTIVE, 'In progress'],
+  [QuestionStatusFilter.CLOSED, 'Answered'],
+];
+
+export function rowPreview(question, filter) {
+  const run = question.workflow?.latest_run;
+  if (filter === QuestionStatusFilter.DRAFT_READY) return previewText(run?.draft);
+  if (filter === QuestionStatusFilter.CLOSED) return previewText(run?.answer?.text) || 'Saved in Notes';
+  const label = getWorkflowLabel(question.workflow, 'list');
+  const queued = question.workflow?.queued_at;
+  return filter === QuestionStatusFilter.ACTIVE && queued
+    ? label + ' · Requested ' + new Date(queued).toLocaleString()
+    : label;
+}
 
 const statusFilterOptions = [
   QuestionStatusFilter.ALL,
@@ -46,7 +66,6 @@ export function getActiveFilterSummary(query) {
 function createQuestionRowView({ onSelect } = {}) {
   const article = document.createElement('article');
   const button = document.createElement('button');
-  const icon = document.createElement('span');
   const content = document.createElement('div');
   const text = document.createElement('p');
   const workflow = document.createElement('span');
@@ -60,9 +79,6 @@ function createQuestionRowView({ onSelect } = {}) {
   button.addEventListener('click', () => {
     if (currentQuestion) onSelect?.(currentQuestion);
   });
-  icon.className = 'question-icon';
-  icon.setAttribute('aria-hidden', 'true');
-  icon.append(createQuestionIcon());
 
   content.className = 'question-content';
   text.className = 'question-text';
@@ -78,10 +94,10 @@ function createQuestionRowView({ onSelect } = {}) {
   anchor.append(createAnchorIcon());
 
   content.append(text, workflow);
-  button.append(icon, content, date, anchor);
+  button.append(anchor, content, date);
   article.append(button);
 
-  function render(question, { selectedQuestionId = null } = {}) {
+  function render(question, { filter, selectedQuestionId = null } = {}) {
     currentQuestion = question;
 
     const isSelected = isQuestionSelected(question, selectedQuestionId);
@@ -91,7 +107,7 @@ function createQuestionRowView({ onSelect } = {}) {
 
     text.textContent = question.text;
 
-    const label = getWorkflowLabel(question.workflow, 'list');
+    const label = rowPreview(question, filter);
     workflow.textContent = label || '';
     workflow.hidden = !label;
 
@@ -184,19 +200,6 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   filterMenu.setAttribute('aria-label', 'Filter questions');
   filterMenu.hidden = true;
 
-  const scopeLabel = createMenuLabel('Show');
-  const allScopeItem = createFilterMenuItem({
-    label: 'All questions',
-    group: 'scope',
-    value: QuestionScope.ALL,
-    onChoose: (scope) => requestQueryChange({ scope }),
-  });
-  const anchoredScopeItem = createFilterMenuItem({
-    label: 'Anchored',
-    group: 'scope',
-    value: QuestionScope.ANCHORED,
-    onChoose: (scope) => requestQueryChange({ scope }),
-  });
   const statusLabel = createMenuLabel('Research');
   const statusItems = statusFilterOptions.map((status) => createFilterMenuItem({
     label: getQuestionStatusFilterLabel(status),
@@ -204,8 +207,8 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
     value: status,
     onChoose: (nextStatus) => requestQueryChange({ status: nextStatus }),
   }));
-  filterItems.push(allScopeItem, anchoredScopeItem, ...statusItems);
-  filterMenu.append(scopeLabel, allScopeItem, anchoredScopeItem, statusLabel, ...statusItems);
+  filterItems.push(...statusItems);
+  filterMenu.append(statusLabel, ...statusItems);
   filterContainer.append(filterTrigger, filterMenu);
 
   resultSummary.className = 'question-results-summary';
@@ -216,8 +219,31 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   list.className = 'questions-list';
   list.hidden = true;
   search.append(searchInput, clearButton);
-  listControls.append(filterContainer, resultSummary);
-  toolbar.append(search, listControls);
+  const tabBar = document.createElement('nav');
+  tabBar.className = 'library-tabs';
+  const buttons = tabs.map(([value, name]) => {
+    const button = document.createElement('button');
+    button.addEventListener('click', () => requestQueryChange({ status: value }));
+    tabBar.append(button);
+    return { button, value, name };
+  });
+  const anchored = document.createElement('button');
+  anchored.className = 'library-anchor';
+  anchored.setAttribute('aria-label', 'Anchored only');
+  anchored.title = 'Anchored only';
+  anchored.append(createAnchorIcon());
+  anchored.onclick = () => requestQueryChange({
+    scope: anchored.getAttribute('aria-pressed') === 'true' ? QuestionScope.ALL : QuestionScope.ANCHORED,
+  });
+  const failed = document.createElement('button');
+  failed.className = 'library-failed';
+  failed.onclick = () => requestQueryChange({ status: QuestionStatusFilter.FAILED });
+  listControls.append(tabBar, anchored, filterContainer);
+  const decoration = document.createElement('div');
+  decoration.className = 'library-wave';
+  decoration.setAttribute('aria-hidden', 'true');
+  toolbar.append(search, decoration, listControls, resultSummary, failed);
+
   results.append(emptyState, list);
   element.append(toolbar, results);
 
@@ -254,7 +280,7 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
     onQueryChange?.(patch);
   }
 
-  function renderRows(questions, selectedQuestionId) {
+  function renderRows(questions, selectedQuestionId, filter) {
     const nextQuestionIds = new Set();
 
     questions.forEach((question, index) => {
@@ -266,7 +292,7 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
         rowViews.set(question.id, rowView);
       }
 
-      rowView.render(question, { selectedQuestionId });
+      rowView.render(question, { selectedQuestionId, filter });
 
       const currentRow = list.children[index];
       if (currentRow !== rowView.element) {
@@ -284,7 +310,14 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
 
   function renderFilterMenu(query, counts) {
     const summary = getActiveFilterSummary(query);
-    filterTrigger.textContent = summary || 'Filter';
+    filterTrigger.textContent = 'Filter';
+    anchored.setAttribute('aria-pressed', String(query.scope === QuestionScope.ANCHORED));
+    for (const { button, value, name } of buttons) {
+      button.textContent = value === QuestionStatusFilter.DRAFT_READY ? name + ' ' + counts.status[value] : name;
+      button.setAttribute('aria-pressed', String(value === query.status));
+    }
+    failed.hidden = !counts.status.failed || query.status === QuestionStatusFilter.FAILED;
+    failed.textContent = 'Needs attention · ' + counts.status.failed;
     filterTrigger.classList.toggle('has-active-filter', Boolean(summary));
     filterTrigger.setAttribute(
       'aria-label',
@@ -293,12 +326,8 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
 
     filterItems.forEach((item) => {
       const value = item.dataset.value;
-      const isActive = item.dataset.group === 'scope'
-        ? value === query.scope
-        : value === query.status;
-      const count = item.dataset.group === 'scope'
-        ? (value === QuestionScope.ANCHORED ? counts.anchored : counts.all)
-        : (counts.status?.[value] ?? 0);
+      const isActive = value === query.status;
+      const count = counts.status[value] ?? 0;
 
       item.classList.toggle('is-active', isActive);
       item.setAttribute('aria-checked', String(isActive));
@@ -327,11 +356,16 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
 
     emptyState.hidden = true;
     list.hidden = false;
-    renderRows(questions, selectedQuestionId);
+    renderRows(questions, selectedQuestionId, query.status);
 
     if (shouldResetScroll) list.scrollTop = 0;
     shouldResetScroll = false;
   }
 
-  return { element, render };
+  function restoreFocus(id) {
+    const button = rowViews.get(id)?.element.querySelector('button');
+    (button || searchInput).focus({ preventScroll: true });
+    button?.scrollIntoView({ block: 'nearest' });
+  }
+  return { element, render, restoreFocus };
 }

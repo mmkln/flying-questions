@@ -1,18 +1,11 @@
 import { getLatestRun, WORKFLOW_STATUS } from './question-workflow.js';
 import { hasResearchContext } from './research-context.js';
 
-export const DETAIL_VIEW_MODE = Object.freeze({
-  OVERVIEW: 'overview',
-  REVIEW_DRAFT: 'review_draft',
-  ANSWER: 'answer',
-});
-
 export const DETAIL_STATE = Object.freeze({
   READY_FOR_RESEARCH: 'ready_for_research',
   QUEUED: 'queued',
   IN_PROGRESS: 'in_progress',
   FAILED: 'failed',
-  DRAFT_PREVIEW: 'draft_preview',
   REVIEW_DRAFT: 'review_draft',
   ANSWER_SAVED: 'answer_saved',
   ANSWER: 'answer',
@@ -31,10 +24,7 @@ function questionHasResearchContext(question) {
   });
 }
 
-export function getQuestionDetailPresentation(
-  question,
-  viewMode = DETAIL_VIEW_MODE.OVERVIEW,
-) {
+export function getQuestionDetailPresentation(question) {
   const workflow = question?.workflow;
   const latestRun = getLatestRun(question);
 
@@ -66,7 +56,7 @@ export function getQuestionDetailPresentation(
       state: DETAIL_STATE.IN_PROGRESS,
       sectionLabel: 'Research',
       title: 'Preparing a draft',
-      description: 'You can close this sheet while research continues.',
+      description: 'You can return to your library while research continues.',
       contextMode: questionHasResearchContext(question)
         ? DETAIL_CONTEXT_MODE.SUMMARY
         : DETAIL_CONTEXT_MODE.HIDDEN,
@@ -86,21 +76,12 @@ export function getQuestionDetailPresentation(
 
   if (workflow.status === WORKFLOW_STATUS.DRAFT_READY && latestRun?.draft) {
     return {
-      state: viewMode === DETAIL_VIEW_MODE.REVIEW_DRAFT
-        ? DETAIL_STATE.REVIEW_DRAFT
-        : DETAIL_STATE.DRAFT_PREVIEW,
-      sectionLabel: 'Draft',
-      title: 'Draft ready',
+      state: DETAIL_STATE.REVIEW_DRAFT,
+      sectionLabel: 'AI draft',
       draft: latestRun.draft,
       runId: latestRun.id,
-      contextMode: viewMode === DETAIL_VIEW_MODE.REVIEW_DRAFT
-        ? DETAIL_CONTEXT_MODE.HIDDEN
-        : questionHasResearchContext(question)
-          ? DETAIL_CONTEXT_MODE.SUMMARY
-          : DETAIL_CONTEXT_MODE.HIDDEN,
-      primaryAction: viewMode === DETAIL_VIEW_MODE.REVIEW_DRAFT
-        ? { action: 'create-answer', label: 'Save as answer' }
-        : { action: 'review-draft', label: 'Review draft' },
+      contextMode: DETAIL_CONTEXT_MODE.SUMMARY,
+      primaryAction: { action: 'create-answer', label: 'Save to Notes' },
     };
   }
 
@@ -119,16 +100,13 @@ export function getQuestionDetailPresentation(
 
     const answer = latestRun?.answer ?? null;
     return {
-      state: answer && viewMode === DETAIL_VIEW_MODE.ANSWER
-        ? DETAIL_STATE.ANSWER
+      state: answer ? DETAIL_STATE.ANSWER
         : DETAIL_STATE.ANSWER_SAVED,
       sectionLabel: 'Answer',
       title: 'Answer saved',
       answer,
       contextMode: DETAIL_CONTEXT_MODE.HIDDEN,
-      primaryAction: answer && viewMode !== DETAIL_VIEW_MODE.ANSWER
-        ? { action: 'open-answer', label: 'Open answer' }
-        : null,
+      primaryAction: null,
     };
   }
 

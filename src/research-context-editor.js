@@ -155,6 +155,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
       render();
     },
     setValue(nextValue) {
+      expanded = false;
       value = normalizeResearchContext(nextValue);
       render();
     },

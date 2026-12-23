@@ -9,6 +9,7 @@ import { hasAnchor } from './anchors.js';
 import {
   createQuestion,
   loadQuestions,
+  loadRunContext,
   materializeQuestionDraft,
   queueQuestion,
   setQuestionAnchor,
@@ -33,7 +34,13 @@ import {
   normalizeThemeMode,
   resolveTheme,
 } from './theme.js';
+import { getQuestionNavigation } from './question-navigation.js';
+import { QuestionStatusFilter } from './question-query.js';
+import '@fontsource-variable/literata';
+import '@fontsource-variable/literata/wght-italic.css';
 import './styles.css';
+import './styles/library.css';
+import './styles/reader.css';
 
 const THEME_STORAGE_KEY = 'flying-questions:theme:v1';
 const MAJOM_NOTE_URL_TEMPLATE = String(
@@ -47,22 +54,12 @@ let selectedQuestionId = null;
 const questionEditor = createQuestionEditor({
   onSave: persistQuestion,
   onSaved(question) {
-    selectedQuestionId = question.id;
-    questionInspector?.open(question);
-    renderQuestions();
-  },
-  onCancel(session) {
-    if (session.mode !== 'edit') return;
-
-    selectedQuestionId = session.question.id;
-    questionInspector?.open(session.question);
-    renderQuestions();
+    showQuestion(question);
   },
 });
 questionInspector = createQuestionInspector({
   onToggleAnchor: toggleQuestionAnchor,
   onEdit(question) {
-    questionInspector.close();
     questionEditor.openForEdit(question);
   },
   onQueue: queueQuestionForResearch,
@@ -79,10 +76,10 @@ questionInspector = createQuestionInspector({
   onSearchThoughts(query, options) {
     return searchThoughtReferences(API_URL, getAccessToken(), query, options);
   },
-  onClose() {
-    selectedQuestionId = null;
-    renderQuestions();
-  },
+  onLoadContext: id => loadRunContext(API_URL, getAccessToken(), id),
+  onNavigate: showQuestion,
+  getNavigation: id => getQuestionNavigation(visibleQuestions(), id),
+  onClose: returnToLibrary,
 });
 let disposeAccountMenu = () => {};
 let questionsMain = null;
@@ -316,7 +313,7 @@ function renderSignedOut(message = 'Sign in to view your questions.') {
   questionsList = null;
   listQuery = normalizeQuestionQuery();
   selectedQuestionId = null;
-  questionInspector?.close();
+  questionInspector?.reset();
   const main = createShell();
   renderLoading(main, message);
 }
@@ -344,6 +341,53 @@ function replaceQuestion(updatedQuestion) {
   return replacement;
 }
 
+function visibleQuestions() {
+  return selectQuestions(questions, listQuery);
+}
+
+function showQuestion(question, fromHistory = false) {
+  if (!fromHistory) {
+    const url = '#question/' + question.id;
+    if (selectedQuestionId) history.replaceState(history.state, '', url);
+    else history.pushState({ fromLibrary: true }, '', url);
+  }
+  selectedQuestionId = question.id;
+  questionsMain.hidden = true;
+  app.querySelector('.app-toolbar').hidden = true;
+  questionInspector.open(question, listQuery.status === QuestionStatusFilter.DRAFT_READY);
+}
+
+function returnToLibrary() {
+  if (history.state?.fromLibrary) history.back();
+  else {
+    history.replaceState(null, '', location.pathname + location.search);
+    syncRoute();
+  }
+}
+
+function syncRoute() {
+  if (!questionsList) return;
+  const target = questions.find(q => '#question/' + q.id === location.hash);
+  if (target) return showQuestion(target, true);
+  const oldId = selectedQuestionId;
+  selectedQuestionId = null;
+  questionInspector.close();
+  questionsMain.hidden = false;
+  app.querySelector('.app-toolbar').hidden = false;
+  if (oldId) {
+    renderQuestions();
+    questionsList.restoreFocus(oldId);
+  }
+}
+
+window.addEventListener('popstate', syncRoute);
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && selectedQuestionId && !event.defaultPrevented &&
+      !document.querySelector('dialog[open], [aria-expanded="true"][aria-haspopup="menu"]')) {
+    returnToLibrary();
+  }
+});
+
 function renderQuestions() {
   if (!questionsMain) return;
 
@@ -356,19 +400,15 @@ function renderQuestions() {
         });
         renderQuestions();
       },
-      onSelect(question) {
-        selectedQuestionId = question.id;
-        questionInspector.open(question);
-        renderQuestions();
-      },
+      onSelect: showQuestion,
     });
     questionsMain.replaceChildren(questionsList.element);
   }
 
   questionsList.render({
-    questions: selectQuestions(questions, listQuery),
+    questions: visibleQuestions(),
     query: listQuery,
-    counts: getQuestionCounts(questions),
+    counts: getQuestionCounts(selectQuestions(questions, { ...listQuery, status: 'all' })),
     selectedQuestionId,
   });
 }
@@ -435,8 +475,15 @@ async function refreshQuestions() {
 }
 
 async function materializeQuestionAnswer(_question, runId) {
+  const nextId = getQuestionNavigation(visibleQuestions(), _question.id).next?.id;
   await materializeQuestionDraft(API_URL, getAccessToken(), runId);
   await refreshQuestions();
+  if (selectedQuestionId === _question.id && listQuery.status === QuestionStatusFilter.DRAFT_READY) {
+    const next = visibleQuestions().find(q => q.id === nextId);
+    if (next) showQuestion(next);
+    else returnToLibrary();
+    return null;
+  }
   return questions.find((question) => question.workflow?.latest_run?.id === runId) || null;
 }
 
@@ -460,6 +507,7 @@ async function renderAuthenticated(account) {
 
   try {
     await refreshQuestions();
+    syncRoute();
   } catch (error) {
     questionsList = null;
     const message = document.createElement('p');

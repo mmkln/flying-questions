@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 92" fill="none">
+  <linearGradient id="ink">
+    <stop stop-color="#aa79cc" stop-opacity="0"/>
+    <stop offset=".5" stop-color="#a577c8" stop-opacity=".65"/>
+    <stop offset="1" stop-color="#aa79cc" stop-opacity="0"/>
+  </linearGradient>
+  <g stroke="url(#ink)" stroke-width=".65">
+    <path d="M0 50 C90 94 98 -50 184 42 S280 94 360 32"/>
+    <path d="M0 50 C90 89 98 -42 184 43 S280 88 360 32"/>
+    <path d="M0 50 C90 84 98 -34 184 44 S280 82 360 32"/>
+    <path d="M0 50 C90 79 98 -26 184 45 S280 76 360 32"/>
+    <path d="M0 50 C90 74 98 -18 184 46 S280 70 360 32"/>
+    <path d="M0 50 C90 69 98 -10 184 47 S280 64 360 32"/>
+    <path d="M0 50 C90 64 98 -2 184 48 S280 58 360 32"/>
+    <path d="M0 50 C90 59 98 6 184 49 S280 52 360 32"/>
+    <path d="M0 50 C90 54 98 14 184 50 S280 46 360 32"/>
+    <path d="M0 50 C90 49 98 22 184 51 S280 40 360 32"/>
+    <path d="M0 50 C90 44 98 30 184 52 S280 34 360 32"/>
+    <path d="M0 50 C90 39 98 38 184 53 S280 28 360 32"/>
+    <path d="M0 50 C90 34 98 46 184 54 S280 22 360 32"/>
+    <path d="M0 50 C90 29 98 54 184 55 S280 16 360 32"/>
+    <path d="M0 50 C90 24 98 62 184 56 S280 10 360 32"/>
+    <path d="M0 50 C90 19 98 70 184 57 S280 4 360 32"/>
+    <path d="M0 50 C90 14 98 78 184 58 S280 -2 360 32"/>
+    <path d="M0 50 C90 9 98 86 184 59 S280 -8 360 32"/>
+  </g>
+</svg>

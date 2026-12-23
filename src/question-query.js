@@ -11,12 +11,14 @@ export const QuestionScope = Object.freeze({
 
 export const QuestionStatusFilter = Object.freeze({
   ALL: 'all',
+  ACTIVE: 'active',
   ...QUESTION_RESEARCH_STATUS,
 });
 
 const knownStatusFilters = new Set(Object.values(QuestionStatusFilter));
 
 const STATUS_FILTER_LABELS = Object.freeze({
+  [QuestionStatusFilter.ACTIVE]: 'In progress',
   [QuestionStatusFilter.ALL]: 'Any research state',
   [QuestionStatusFilter.READY]: 'Ready to research',
   [QuestionStatusFilter.QUEUED]: 'Queued',
@@ -42,6 +44,14 @@ export function getQuestionStatusFilterLabel(status) {
   return STATUS_FILTER_LABELS[status] ?? STATUS_FILTER_LABELS[QuestionStatusFilter.ALL];
 }
 
+export function matchesQuestionStatus(question, filter) {
+  const status = getQuestionResearchStatus(question);
+  if (filter === QuestionStatusFilter.ACTIVE) {
+    return status === QuestionStatusFilter.QUEUED || status === QuestionStatusFilter.IN_PROGRESS;
+  }
+  return filter === QuestionStatusFilter.ALL || status === filter;
+}
+
 export function selectQuestions(questions, query) {
   const normalized = normalizeQuestionQuery(query);
   const needle = normalized.text.trim().toLocaleLowerCase();
@@ -49,8 +59,7 @@ export function selectQuestions(questions, query) {
   return questions.filter((question) => {
     const matchesScope = normalized.scope !== QuestionScope.ANCHORED
       || hasAnchor(question);
-    const matchesStatus = normalized.status === QuestionStatusFilter.ALL
-      || getQuestionResearchStatus(question) === normalized.status;
+    const matchesStatus = matchesQuestionStatus(question, normalized.status);
     const matchesText = !needle
       || question.text.toLocaleLowerCase().includes(needle);
 
@@ -65,7 +74,7 @@ export function getQuestionCounts(questions) {
       filter === QuestionStatusFilter.ALL
         ? questions.length
         : questions.filter(
-          (question) => getQuestionResearchStatus(question) === filter,
+          (question) => matchesQuestionStatus(question, filter),
         ).length,
     ]),
   );
