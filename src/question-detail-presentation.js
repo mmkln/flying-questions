@@ -32,8 +32,8 @@ export function getQuestionDetailPresentation(question) {
     return {
       state: DETAIL_STATE.READY_FOR_RESEARCH,
       sectionLabel: 'Дослідження',
-      title: 'Create a research draft',
-      description: 'Review it before saving anything as an answer.',
+      title: 'Що дослідити?',
+      description: 'Спочатку ви отримаєте чернетку.',
       contextMode: DETAIL_CONTEXT_MODE.EDITABLE,
       primaryAction: { action: 'queue', label: 'Дослідити з ШІ' },
     };
@@ -56,7 +56,7 @@ export function getQuestionDetailPresentation(question) {
       state: DETAIL_STATE.IN_PROGRESS,
       sectionLabel: 'Дослідження',
       title: 'Готуємо чернетку',
-      description: 'Можна повернутися до бібліотеки, поки триває дослідження.',
+      description: 'Можна перейти до інших питань.',
       contextMode: questionHasResearchContext(question)
         ? DETAIL_CONTEXT_MODE.SUMMARY
         : DETAIL_CONTEXT_MODE.HIDDEN,
@@ -93,6 +93,7 @@ export function getQuestionDetailPresentation(question) {
         sectionLabel: 'Answer',
         title: 'Відповідь збережено',
         answerNoteId,
+        content: latestRun.draft || '',
         contextMode: DETAIL_CONTEXT_MODE.HIDDEN,
         primaryAction: { action: 'open-answer-note', label: 'Відкрити в Notes' },
       };

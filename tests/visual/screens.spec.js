@@ -29,7 +29,7 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await openLibrary(page);
     const tab = name => page.locator('.library-tabs button').filter({ hasText:name }).click();
     const row = page.locator('.question-row');
-    const back = async () => width < 1000 && page.locator('.library-back').click();
+    const back = async () => page.locator('.library-back').click();
     await page.locator('.account-trigger').click();
     await expect(page.locator('.account-popover')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -45,8 +45,10 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await page.locator('.library-failed').click();
     await row.last().click();
     const toggle = page.locator('.heading-toggle');
-    await toggle.click();
-    await expect(toggle).toHaveAttribute('aria-expanded','true');
+    if (width < 1000) {
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded','true');
+    } else await expect(page.locator('.reading-heading')).toBeVisible();
     if (width <= 680) {
       await page.getByLabel('Question actions').click();
       await page.locator('.menu-prev').click();
@@ -91,24 +93,25 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await expect(page.locator('.question-inspector-primary')).toHaveText('Відкрити в Notes');
   });
 }
-test('split and stack retain instructions, selection and search', async ({page}) => {
+test('workspace retains instructions across resize and search', async ({page}) => {
   await page.setViewportSize({width:1100,height:800});
   await openLibrary(page);
   await page.locator('.question-row').last().click();
   const input = page.locator('.research-context-note');
   await input.fill('Не загубити текст');
-  await page.locator('.sidebar-toggle').click();
+  await page.setViewportSize({width:390,height:844});
+  await expect(input).toHaveValue('Не загубити текст');
   await expect(page.locator('.library-pane')).toBeHidden();
   await page.keyboard.press('Control+k');
   await expect(page.getByRole('searchbox')).toBeFocused();
   await page.getByRole('searchbox').fill('увага');
   await expect(page.locator('.reader-toolbar nav')).toBeHidden();
-  await page.setViewportSize({width:390,height:844});
-  await expect(input).toHaveValue('Не загубити текст');
-  await page.locator('.library-back').click();
+
   await expect(page.getByRole('searchbox')).toHaveValue('увага');
   await page.setViewportSize({width:1100,height:800});
-  await expect(page.locator('.question-row[aria-current]')).toHaveCount(1);
+  await page.locator('.question-search-clear').click();
+  await page.locator('.question-row').last().click();
+  await expect(input).toHaveValue('Не загубити текст');
 });
 test('reference layouts', async ({page},info) => {
   const draft = 'Увага допомагає обрати, що зараз важливе, і відсіяти решту.\n\n## Під час читання\n\nКоли телефон поруч, навіть коротке сповіщення може перервати думку. Повернутися до тексту легко. Відновити хід думки — складніше.\n\nСпробуй залишити його в іншій кімнаті на десять хвилин. Чи стало легше читати?';
@@ -125,6 +128,7 @@ test('reference layouts', async ({page},info) => {
   await openLibrary(page,rows);
   await page.locator('.library-tabs button').nth(1).click();
   await capture(page,info,'desktop');
+  await page.locator('.question-row').first().click();
   await page.setViewportSize({width:512,height:1024});
   await page.emulateMedia({colorScheme:'dark'});
   await capture(page,info,'dark');

@@ -85,7 +85,7 @@ function createQuestionRowView({ onSelect } = {}) {
   button.className = 'question-row';
   button.type = 'button';
   button.addEventListener('click', () => {
-    if (currentQuestion) onSelect?.(currentQuestion);
+    if (currentQuestion) onSelect?.(currentQuestion, button);
   });
 
   content.className = 'question-content';
@@ -101,8 +101,12 @@ function createQuestionRowView({ onSelect } = {}) {
   anchor.setAttribute('aria-label', 'Закріплені');
   anchor.append(createAnchorIcon());
 
-  content.append(text, workflow);
-  button.append(stateIcon, content, anchor);
+  const number = document.createElement('span');
+  number.className = 'question-index';
+  const preview = document.createElement('span');
+  preview.className = 'question-preview';
+  content.append(text, preview);
+  button.append(number, content, anchor, stateIcon, workflow);
   article.append(button);
 
   function select(isSelected) {
@@ -112,12 +116,13 @@ function createQuestionRowView({ onSelect } = {}) {
   }
 
   let previousFilter;
-  function render(question, { filter, selectedQuestionId = null } = {}) {
+  function render(question, { filter, selectedQuestionId = null, index } = {}) {
+    number.textContent = String(index + 1).padStart(2, "0");
     select(isQuestionSelected(question, selectedQuestionId));
     if (currentQuestion === question && filter === previousFilter) return;
     currentQuestion = question;
     previousFilter = filter;
-    text.textContent = questionTitle(question);
+    text.textContent = filter === 'all' ? question.text : questionTitle(question);
     article.dataset.state = question.workflow?.status || 'ready';
 
     const state = article.dataset.state;
@@ -125,12 +130,11 @@ function createQuestionRowView({ onSelect } = {}) {
     const minutes = state === 'draft_ready' && readingMinutes(question.workflow.latest_run?.draft);
     const status = {
       ready: 'Без відповіді', queued: 'У черзі', in_progress: 'Досліджується',
-      failed: 'Потрібна увага', draft_ready: 'Чернетка', closed: 'Готово',
+      failed: 'Потрібна увага', draft_ready: 'Чернетка', closed: 'Збережено',
     }[state];
-    const label = status + (minutes ? ' · ' + minutes + ' хв' : '');
-    workflow.textContent = ['closed','draft_ready'].includes(filter)
-      ? rowPreview(question, filter) || label : label;
-    button.title = formatQuestionDate(question.created_at, true);
+    workflow.textContent = status;
+    preview.textContent = ['closed','draft_ready'].includes(filter) ? rowPreview(question, filter) : '';
+    button.title = [formatQuestionDate(question.created_at, true), minutes ? minutes + ' хв' : ''].filter(Boolean).join(' · ');
     anchor.hidden = !hasAnchor(question);
   }
 
@@ -176,7 +180,7 @@ function createFilterMenuItem({ label, group, value, onChoose } = {}) {
   return item;
 }
 
-export function createQuestionsList({ onQueryChange, onSelect } = {}) {
+export function createQuestionsList({ onQueryChange, onSelect, onSearch } = {}) {
   const element = document.createElement('section');
   const toolbar = document.createElement('div');
   const search = document.createElement('div');
@@ -246,6 +250,7 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
     searchInput.focus();
   }
   searchButton.onclick = focusSearch;
+  searchInput.onfocus = onSearch ?? null;
   search.append(searchButton, searchInput, hint, clearButton);
   filterTrigger.append(createFilterIcon());
   const tabBar = document.createElement('nav');
@@ -276,9 +281,9 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   const heading = document.createElement('h2');
   const count = document.createElement('span');
   heading.className = 'library-heading';
-  heading.textContent = 'Бібліотека';
+  heading.textContent = 'Питання';
   count.className = 'library-total';
-  utilities.prepend(count);
+  heading.append(count);
   resultSummary.classList.add('sr-only');
   const hero = document.createElement('div');
   hero.className = 'library-hero';
@@ -333,7 +338,7 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
         rowViews.set(question.id, rowView);
       }
 
-      rowView.render(question, { selectedQuestionId, filter });
+      rowView.render(question, { selectedQuestionId, filter, index });
 
       const currentRow = list.children[index];
       if (currentRow !== rowView.element) {
@@ -354,7 +359,8 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
     filterTrigger.title = summary || 'Filter questions';
     anchored.setAttribute('aria-pressed', String(query.scope === QuestionScope.ANCHORED));
     for (const { button, value, name } of buttons) {
-      button.textContent = value === QuestionStatusFilter.DRAFT_READY ? name + ' ' + counts.status[value] : name;
+      button.textContent = name;
+      button.title = name + ' · ' + counts.status[value];
       button.setAttribute('aria-pressed', String(value === query.status));
     }
     failed.hidden = !shouldShowAttention(query, counts);
@@ -393,8 +399,7 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
     activeId = selectedQuestionId;
     list.dataset.view = query.status;
     const n = questions.length;
-    const word = n % 10 >= 1 && n % 10 <= 4 && !(n % 100 >= 11 && n % 100 <= 14) ? 'питання' : 'питань';
-    count.textContent = n.toLocaleString('uk') + ' ' + word;
+    count.textContent = n.toLocaleString('uk');
     clearButton.hidden = !query.text;
     hint.hidden = Boolean(query.text);
     renderFilterMenu(query, counts);
@@ -421,7 +426,11 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   function restoreFocus(id) {
     const button = rowViews.get(id)?.element.querySelector('button');
     (button || searchInput).focus({ preventScroll: true });
-    button?.scrollIntoView({ block: 'nearest' });
+    if (button) {
+      const row = button.getBoundingClientRect();
+      const bounds = list.getBoundingClientRect();
+      if (row.bottom <= bounds.top || row.top >= bounds.bottom) button.scrollIntoView({block:'nearest'});
+    }
   }
   return { element, render, restoreFocus, search, focusSearch, setSelected, dispose: filterMenuController.dispose };
 }

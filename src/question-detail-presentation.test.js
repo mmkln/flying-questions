@@ -21,10 +21,10 @@ test('presents an unqueued question as ready for research', () => {
   const presentation = getQuestionDetailPresentation(questionWith(null));
 
   assert.equal(presentation.state, DETAIL_STATE.READY_FOR_RESEARCH);
-  assert.equal(presentation.title, 'Create a research draft');
+  assert.equal(presentation.title, 'Що дослідити?');
   assert.equal(
     presentation.description,
-    'Review it before saving anything as an answer.',
+    'Спочатку ви отримаєте чернетку.',
   );
   assert.equal(presentation.contextMode, DETAIL_CONTEXT_MODE.EDITABLE);
   assert.deepEqual(presentation.primaryAction, {

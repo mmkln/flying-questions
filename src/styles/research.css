@@ -1,41 +1,37 @@
-.research-context { display: grid; margin-top: 36px; gap: 6px; min-width: 0 }
-.instructions-label, .research-context-thoughts-label { font: 500 14px var(--ui); text-transform: uppercase; letter-spacing: .12em }
-.research-context-editable, .research-context-thoughts { display: grid; min-width: 0; gap: 12px; grid-template-columns: minmax(0,1fr) }
+.research-context.is-summary { margin-top:3vh }
+.research-context { margin-top:5vh; min-width:0 }
+.research-context-editable { display:grid; grid-template-columns:minmax(0,1fr); gap:2vh }
+.research-context-note,.research-context-summary p {
+  background:none; padding:0; border:0; font:400 clamp(22px,2.53vw,46px)/1.4 var(--display);
+  letter-spacing:-.03em; overflow-wrap:anywhere; white-space:pre-wrap;
+}
 .research-context-note {
-  width: 100%;
-  border: 1px solid color-mix(in srgb, var(--muted) 65%, transparent);
-  border-radius: 10px;
-  padding: 14px;
-  background: transparent;
-  font: 18px/1.45 var(--book);
-  min-width: 0;
-  resize: vertical;
+  width:100%; min-width:0; border-bottom:1px solid var(--muted); resize:none;
+  field-sizing:content; min-height:2.2em; max-height:32vh;
 }
-.research-context-thoughts-header { margin-top: 18px; display: flex; justify-content: space-between; gap: 8px; align-items: center }
-.research-context-thoughts-label:empty { display: none }
-.research-context button { min-height: 44px; text-align: left; color: var(--accent); font: 500 17px var(--book) }
-.research-context-add-thoughts { display: flex; align-items: center; gap: 6px; white-space: nowrap }
-.research-context .research-context-remove-thought { width: 44px; text-align: center; margin-right: -10px; font-size: 24px }
-.research-context ul { list-style: none; padding: 0; margin: 0 }
-.research-context-thought { display: grid; grid-template-columns: 24px minmax(0,1fr) auto auto; align-items: center; gap: 8px; border:1px solid var(--line); border-radius:10px; padding:2px 12px }
-.research-context-thought-text { font: 16px/1.5 var(--book); overflow-wrap: anywhere }
-.research-context-summary, .graph-hint, .research-context-thought-kind { color: var(--muted); font-size: 15px; line-height: 1.6 }
-.research-context-summary { white-space: pre-wrap }
-.research-context-summary li { margin-top: 12px; border-left: 2px solid var(--line); padding-left: 12px }
-.research-context-thought::before { content:""; background:var(--accent); width:21px; height:21px; mask:url('../assets/link.svg') center/contain no-repeat }
-@media (max-width:680px) {
-  .research-context-thoughts-label { font-size: 14px }
-  .research-context-thought-kind { display: none }
-  .research-context-thought { grid-template-columns: 22px minmax(0,1fr) auto }
-  .research-context button { font-size: 16px }
+.research-context-thoughts-header { display:flex; align-items:center; justify-content:space-between; margin-top:4vh }
+.research-context button { min-height:44px }
+.research-context button:hover { text-decoration:underline }
+.research-context-add-thoughts { display:flex; gap:8px; align-items:center }
+.research-context-remove-thought { width:44px; font-size:1.3em }
+.research-context ul { padding:0; list-style:none; margin:0 }
+.research-context li {
+  border-bottom:1px solid var(--line); display:flex; align-items:center; gap:1em;
+  min-height:clamp(54px,8vh,92px); font-size:1.1em; padding:10px 0; overflow-wrap:anywhere;
 }
-.research-context-thoughts:empty {display:none}
-.research-context .research-context-add-thoughts {font:500 17px var(--ui)}
-@media (max-width:680px) {
-  .research-context-note { --field-size:clamp(16px,4.2vw,22px); resize:none }
-  .research-context {margin-top:clamp(24px,8vw,42px)}
-  .research-context-editable, .research-context-thoughts {gap:clamp(12px,3.4vw,18px)}
-  .instructions-label,.research-context-thoughts-label {font-size:clamp(14px,3.6vw,18px)}
-  .research-context-thought {padding-block:clamp(2px,1.4vw,7px);gap:14px}
-  .research-context-thought-text, .research-context .research-context-add-thoughts {font-size:clamp(16px,4.3vw,22px)}
+.research-context-thoughts:not(:empty) { border-top:1px solid var(--line) }
+.research-context-thought-text { flex:1 }
+.research-context li::before { content:""; background:currentColor; width:1em; height:1em; flex:none; mask:url('../assets/link.svg') center/contain no-repeat }
+.research-context-thought-kind,.graph-hint { color:var(--muted); font-size:16px }
+.research-context-summary { white-space:pre-wrap }
+.research-context-summary p { margin:2vh 0 6vh }
+.research-context-summary ul { margin-top:2vh }
+@media(max-width:680px) {
+  .research-context { margin-top:24px; font-size:16px }
+  .research-context-thought-kind { display:none }
+  .research-context li { gap:8px; font-size:16px }
+  .research-context-note { --field-size:19px }
+  .research-context-add-thoughts { gap:2px }
 }
+.research-context-note:focus-visible { outline:none; box-shadow:0 2px var(--ink) }
+.research-context-thought-kind { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }

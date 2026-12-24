@@ -25,15 +25,14 @@
 .question-search-input::-webkit-search-cancel-button { appearance: none }
 :is(input, textarea)::placeholder { color: var(--muted); opacity: .9 }
 input, textarea { caret-color: var(--accent) }
-@media (max-width: 999px) {
-  .question-search { flex: 1; min-width: 0; width: auto }
+@media screen {
+  .question-search { flex: 1; min-width: 0; width: min(38vw,460px) }
   .question-search button { height: 44px; color: var(--accent) }
   .question-search svg { width: 27px; height: 27px }
   .question-search:not(:focus-within):has(input:placeholder-shown) { border: 0; width: 44px; flex: none }
   .question-search:not(:focus-within):has(input:placeholder-shown) input { position: absolute; width: 1px; opacity: 0 }
   .question-search kbd { display: none }
-  .app-toolbar:has(.question-search:focus-within, .question-search input:not(:placeholder-shown)) .app-toolbar-leading { display: none }
-  .app-toolbar-actions:has(.question-search) { flex: 1; justify-content: flex-end }
+  .app-toolbar-actions:has(.question-search) { justify-content: flex-end; margin-left:auto }
 }
 /* Prevent iOS Safari from zooming the page when a text control gets focus. */
 @media (max-width: 900px), (pointer: coarse) {
@@ -73,8 +72,11 @@ input, textarea { caret-color: var(--accent) }
 }
 @media (min-width:681px) { .menu-prev, .menu-next { display:none } }
 @media (max-width:999px) {
+  .app-toolbar:has(.question-search:focus-within, .question-search input:not(:placeholder-shown)) .app-toolbar-leading { display:none }
   .app-toolbar:has(.question-search:focus-within, .question-search input:not(:placeholder-shown)) .new-question-button {display:none}
   .question-search-input { width:0 }
   .question-filter-trigger svg {display:none}
   .question-filter-trigger::before { content:""; display:block; margin:auto; width:24px; height:24px; background:currentColor; mask:url("../assets/filter.svg") center/contain no-repeat }
 }
+.reader-size[aria-checked=true]::after { content:' ✓' }
+@media(max-width:999px) { .app-toolbar-actions:has(.question-search) { flex:1 } }

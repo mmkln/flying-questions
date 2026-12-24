@@ -1,4 +1,4 @@
-import { createWorkspaceLayout } from './workspace-layout.js';
+import { createWorkspaceLayout, initialSelection } from './workspace-layout.js';
 import { createPlusIcon } from './icons.js';
 import { createQuestionRefresh } from './question-refresh.js';
 import {
@@ -39,12 +39,11 @@ import {
 } from './theme.js';
 import { getQuestionNavigation } from './question-navigation.js';
 import { QuestionStatusFilter } from './question-query.js';
-import '@fontsource-variable/literata';
-import '@fontsource-variable/literata/wght-italic.css';
+import '@fontsource-variable/manrope';
+import '@fontsource/prata';
 import './styles.css';
 import './styles/tokens.css';
 import './styles/shell.css';
-import './styles/artwork.css';
 import './styles/controls.css';
 import './styles/dialogs.css';
 import './styles/research.css';
@@ -98,10 +97,9 @@ let questions = [];
 let refresh;
 document.addEventListener('keydown', event => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
-      && (!selectedQuestionId || layout.desktop.matches) && questionsList && !document.querySelector('dialog[open]')) {
+      && questionsList && !document.querySelector('dialog[open]')) {
     event.preventDefault();
-    layout.collapse(false);
-    questionsList.focusSearch();
+    openSearch();
   }
 });
 let listQuery = normalizeQuestionQuery();
@@ -127,7 +125,7 @@ function applyTheme() {
   document.documentElement.dataset.themeMode = themeMode;
   document.querySelector('meta[name="theme-color"]')?.setAttribute(
     'content',
-    resolvedTheme === ThemeMode.DARK ? '#241923' : '#fcf8f5',
+    resolvedTheme === ThemeMode.DARK ? '#161615' : '#ffffff',
   );
   renderThemeButton();
 }
@@ -306,19 +304,14 @@ function createShell({ account = null, sessionChecking = false } = {}) {
     const library = document.createElement('aside');
     library.className = 'library-pane';
     library.id = 'library';
-    library.append(toolbar, listPane);
-    const empty = document.createElement('p');
-    empty.className = 'reader-empty';
-    empty.textContent = 'Оберіть питання';
-    workspace.append(library, questionInspector.element, empty);
-    layout = createWorkspaceLayout(workspace, account.id);
-    layout.desktop.addEventListener('change', onLayoutChange);
+    library.append(listPane);
+    workspace.append(toolbar, library, questionInspector.element);
+    layout = createWorkspaceLayout(workspace);
     main.append(workspace);
     shell.classList.add('authenticated');
     shell.append(main);
     app.replaceChildren(shell);
     disposeAccountMenu = () => {
-      layout.desktop.removeEventListener('change', onLayoutChange);
       questionsList?.dispose();
       accountMenu.dispose();
     };
@@ -343,7 +336,7 @@ function createNewQuestionButton() {
   plus.append(createPlusIcon());
   plus.setAttribute('aria-hidden', 'true');
   label.className = 'new-question-label';
-  label.textContent = 'Нове питання';
+  label.textContent = 'Створити';
   button.append(plus, label);
   button.addEventListener('click', () => questionEditor.openForCreate());
 
@@ -392,21 +385,17 @@ function visibleQuestions() {
 function showQuestion(question, fromHistory = false) {
   if (!fromHistory) {
     const url = '#question/' + question.id;
-    if (layout.desktop.matches || selectedQuestionId) history.replaceState(history.state, '', url);
+    if (selectedQuestionId) history.replaceState(history.state, '', url);
     else history.pushState({ fromLibrary: true }, '', url);
   }
   selectedQuestionId = question.id;
   layout.select(question.id);
-  questionsList.setSelected(question.id, layout.desktop.matches);
+  questionsList.setSelected(question.id);
   questionInspector.open(question, listQuery.status === QuestionStatusFilter.DRAFT_READY, !fromHistory);
 }
 
-function onLayoutChange() {
-  layout.collapse(false);
-  if (!selectedQuestionId && layout.desktop.matches) syncRoute();
-  else if (selectedQuestionId && !layout.desktop.matches && !location.hash) {
-    history.replaceState(null, '', '#question/' + selectedQuestionId);
-  }
+function openSearch() {
+  questionsList.focusSearch();
 }
 
 function returnToLibrary() {
@@ -419,14 +408,14 @@ function returnToLibrary() {
 
 function syncRoute() {
   if (!questionsList) return;
-  const target = location.hash ? layout.initial(questions, location.hash) : layout.initial(visibleQuestions(), '');
+  const target = initialSelection(questions, location.hash);
   if (target) return showQuestion(target, true);
   const oldId = selectedQuestionId;
   selectedQuestionId = null;
   questionInspector.close();
   layout.select(null);
   questionsList.setSelected(null);
-  if (oldId) {
+  if (oldId && !questionsList.search.contains(document.activeElement)) {
     questionsList.restoreFocus(oldId);
   }
 }
@@ -435,8 +424,7 @@ window.addEventListener('popstate', syncRoute);
 window.addEventListener('keydown', event => {
   if (event.key === 'Escape' && selectedQuestionId && !event.defaultPrevented &&
       !document.querySelector('dialog[open], [aria-expanded="true"][aria-haspopup="menu"]')) {
-    if (layout.desktop.matches) layout.collapse(false);
-    else returnToLibrary();
+    returnToLibrary();
   }
 });
 
@@ -452,7 +440,10 @@ function renderQuestions() {
         });
         renderQuestions();
       },
-      onSelect: showQuestion,
+      onSelect(question, button) {
+        layout.enter(button, () => showQuestion(question));
+      },
+      onSearch: () => { if (selectedQuestionId) returnToLibrary(); },
     });
     app.querySelector('.app-toolbar-actions').prepend(questionsList.search);
     questionsMain.replaceChildren(questionsList.element);
@@ -539,7 +530,7 @@ async function refreshQuestions() {
 
 async function materializeQuestionAnswer(_question, runId) {
   const nav = getQuestionNavigation(visibleQuestions(), _question.id);
-  const nextId = nav.next?.id ?? (layout.desktop.matches ? nav.previous?.id : null);
+  const nextId = nav.next?.id ?? nav.previous?.id;
   await materializeQuestionDraft(API_URL, getAccessToken(), runId);
   const [saved] = await loadQuestions(API_URL, getAccessToken(), { ids: [_question.id] });
   if (saved?.id === _question.id) {
@@ -549,10 +540,7 @@ async function materializeQuestionAnswer(_question, runId) {
   if (selectedQuestionId === _question.id && listQuery.status === QuestionStatusFilter.DRAFT_READY) {
     const next = visibleQuestions().find(q => q.id === nextId);
     if (next) showQuestion(next);
-    else if (layout.desktop.matches) {
-      history.replaceState(null, '', location.pathname + location.search);
-      syncRoute();
-    } else returnToLibrary();
+    else returnToLibrary();
     return null;
   }
   return questions.find((question) => question.workflow?.latest_run?.id === runId) || null;

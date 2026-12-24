@@ -34,9 +34,9 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   element.className = 'research-context';
   content.className = 'research-context-editable';
   noteLabel.className = 'instructions-label';
-  noteLabel.textContent = 'Вказівки для ШІ';
+  noteLabel.textContent = 'Інструкції для ШІ';
   note.className = 'research-context-note';
-  note.rows = 3;
+  note.rows = 2;
   note.maxLength = 5000;
   note.placeholder = 'Що варто врахувати?';
   note.setAttribute('aria-label', 'Instructions for AI');
@@ -47,11 +47,11 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   thoughtsLabel.className = 'research-context-thoughts-label';
   thoughts.className = 'research-context-thoughts';
   thoughts.setAttribute('aria-label', 'Selected thoughts');
-  thoughtsHeader.append(thoughtsLabel);
+  thoughtsHeader.append(thoughtsLabel, addThoughts);
   const hint = document.createElement('p');
   hint.className = 'graph-hint';
   hint.textContent = 'ШІ також може врахувати безпосередньо пов’язані думки.';
-  content.append(noteLabel, note, thoughtsHeader, thoughts, addThoughts, hint);
+  content.append(noteLabel, note, thoughtsHeader, thoughts, hint);
   summary.className = 'research-context-summary';
   element.append(content, summary);
 
@@ -91,7 +91,9 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
     if (noteText) {
       const copy = document.createElement('p');
       copy.textContent = noteText;
-      summary.append(copy);
+      const label = document.createElement('span');
+      label.textContent = noteLabel.textContent;
+      summary.append(label, copy);
     }
     if (value.thoughts.length) {
       const list = document.createElement('ul');
@@ -101,7 +103,9 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
         item.textContent = compactText(thought.text);
         list.append(item);
       }
-      summary.append(list);
+      const label = document.createElement('span');
+      label.textContent = thoughtsLabel.textContent;
+      summary.append(label, list);
     }
   }
 
@@ -116,7 +120,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
     hint.hidden = value.thoughts.length > 0;
     summary.hidden = !isSummary || !hasContext;
     note.value = value.note;
-    thoughtsLabel.textContent = 'Контекст';
+    thoughtsLabel.textContent = value.thoughts.length ? 'Контекст · ' + value.thoughts.length : 'Контекст';
     addThoughts.disabled = value.thoughts.length >= MAX_RESEARCH_CONTEXT_THOUGHTS;
     renderThoughts({ editable: canEdit });
     renderSummary();

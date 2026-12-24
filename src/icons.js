@@ -91,10 +91,10 @@ export function createCheckIcon() {
 export function createStateIcon(state) {
   switch (state) {
     case 'failed': return createAlertIcon();
-    case 'in_progress': return createOutlineIcon([['circle',{cx:12,cy:12,r:10,'stroke-dasharray':'1 4.23'}]]);
-    case 'queued': return createOutlineIcon([['path',{d:'M2 7 12 2 22 7 12 12ZM2 12l10 5 10-5M2 17l10 5 10-5'}]]);
-    case 'closed': return createCheckIcon();
-    case 'draft_ready': return createOutlineIcon([['path',{d:'M5 2h10l5 5v15H5ZM14 2v6h6M9 12h7M9 16h7'}]]);
-    default: return createQuestionIcon();
+    case 'in_progress': return createOutlineIcon([['path',{d:'M2 12h5l3-9 4 18 3-9h5'}]]);
+    case 'queued': return createClockIcon();
+    case 'closed': return createOutlineIcon([['path',{d:'M5 3h14v18l-7-5-7 5Z'}]]);
+    case 'draft_ready': return createEditIcon();
+    default: return createOutlineIcon([['circle',{cx:12,cy:12,r:10}]]);
   }
 }

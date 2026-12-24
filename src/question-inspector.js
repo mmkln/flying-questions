@@ -1,10 +1,9 @@
-import { questionTitle, readingMinutes } from './question-content.js';
 import { hasAnchor } from './anchors.js';
 import { createContextMenu } from './context-menu.js';
 import {
   createAnchorIcon,
-  createClipIcon,
-  createChevronIcon,
+  createEditIcon,
+  createCheckIcon,
   createAlertIcon,
   createMoreIcon,
 } from './icons.js';
@@ -13,7 +12,6 @@ import {
   DETAIL_STATE,
   getQuestionDetailPresentation,
 } from './question-detail-presentation.js';
-import { formatQuestionDate } from './questions-list.js';
 import { createResearchContextEditor } from './research-context-editor.js';
 import { hasResearchContext, researchContextFromWorkflow } from './research-context.js';
 import { createThoughtPicker } from './thought-picker.js';
@@ -29,45 +27,45 @@ export function createQuestionInspector({
   element.hidden = true;
   element.className = 'detail-page';
   element.innerHTML = `
-    <header class="reader-toolbar">
-      <button class="sidebar-toggle" aria-label="Бібліотека" aria-controls="library">
-        <svg viewBox="0 0 24 24" stroke="currentColor"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
-      </button>
+    <section class="reader-toolbar">
       <button class="library-back"></button>
-      <nav aria-label="Questions">
-        <button aria-label="Previous question"></button>
-        <span aria-live="polite"></span>
-        <button aria-label="Next question"></button>
-      </nav>
+      <div class="reading-heading">
+        <h1 id="question-heading" tabindex="-1"></h1>
+        <button class="heading-toggle" aria-controls="question-heading" aria-expanded="false" hidden>Показати повністю</button>
+      </div>
       <div class="reader-actions">
         <button class="reader-anchor"></button>
-        <button class="reader-size" aria-label="Larger text">Aa</button>
+        <button class="reader-edit" aria-label="Редагувати питання"></button>
         <div class="question-inspector-menu-container">
           <button aria-label="Question actions" aria-haspopup="menu" aria-expanded="false"></button>
           <div class="question-inspector-menu" role="menu" hidden>
             <button class="question-inspector-menu-item" role="menuitem">Редагувати питання</button>
+            <button class="reader-size" role="menuitemcheckbox" aria-label="Larger text">Збільшений текст</button>
             <button class="menu-prev" role="menuitem">Попереднє питання</button>
             <button class="menu-next" role="menuitem">Наступне питання</button>
           </div>
         </div>
       </div>
-    </header>
+      <nav aria-label="Questions">
+        <button aria-label="Previous question">←</button>
+        <span aria-live="polite"></span>
+        <button aria-label="Next question">→</button>
+      </nav>
+    </section>
     <div class="reading-scroll">
       <div class="reading-column">
         <p class="reading-meta"></p>
-        <div class="reading-heading">
-          <h1 id="question-heading" tabindex="-1"></h1>
-          <button class="heading-toggle" aria-controls="question-heading" aria-expanded="false" hidden>Показати повністю</button>
-        </div>
         <div class="research-state"><h2></h2><p></p></div>
         <p class="snapshot-warning" role="status" hidden>Чернетка відповідає на попередню версію питання. Саме її буде збережено в Notes.</p>
         <details><summary></summary><p role="status"></p><p class="original-question"></p></details>
+        <img class="answer-art" alt="" referrerpolicy="no-referrer" hidden>
+        <h2 class="answer-headline" hidden></h2>
       </div>
     </div>
     <div class="reader-footer">
       <p role="alert" hidden></p>
       <div class="reader-dock">
-        <span class="review-hint">Відповідь збережеш після перегляду</span>
+        <span class="review-hint"></span>
         <button class="reader-next"><span>Наступна</span><span>Далі</span> →</button>
         <button class="question-inspector-primary"></button>
       </div>
@@ -78,8 +76,6 @@ export function createQuestionInspector({
   const back = find('.library-back');
   const previous = find('nav button');
   const next = find('nav button:last-child');
-  previous.append(createChevronIcon('up'));
-  next.append(createChevronIcon('down'));
   find('.research-state').prepend(createAlertIcon());
   const expand = find('.heading-toggle');
   function setExpanded(value) {
@@ -93,7 +89,7 @@ export function createQuestionInspector({
   expand.onclick = () => {
     const collapsing = title.classList.contains('is-expanded');
     setExpanded(!collapsing);
-    if (collapsing) scroll.scrollTop = 0;
+    if (collapsing) find('.reading-heading').scrollTop = 0;
   };
   if (typeof ResizeObserver !== 'undefined') {
     const observer = new ResizeObserver(() => {
@@ -110,11 +106,19 @@ export function createQuestionInspector({
   const message = find('details p');
   const edit = find('[role=menuitem]');
   const trigger = find('[aria-haspopup]');
+  const quickEdit = find('.reader-edit');
+  quickEdit.append(createEditIcon());
+  const art = find('.answer-art');
+  art.onerror = () => { art.hidden = true; };
   trigger.append(createMoreIcon());
   anchor.append(createAnchorIcon());
   const menu = createContextMenu({
     container: trigger.parentElement, trigger, menu: find('[role=menu]'),
-    onOpen: () => edit.focus(),
+    onOpen() {
+      const room = window.innerHeight - trigger.getBoundingClientRect().bottom;
+      trigger.parentElement.classList.toggle('above', room < find('[role=menu]').offsetHeight + 10);
+      edit.focus();
+    },
   });
   const reader = createQuestionReader();
   const context = createResearchContextEditor({
@@ -154,18 +158,21 @@ export function createQuestionInspector({
   function renderControls() {
     const nav = getNavigation(current.id);
     find('nav').hidden = nav.index < 0;
-    find('nav span').textContent = (nav.index + 1) + ' з ' + nav.total;
+    find('nav span').textContent = String(nav.index + 1).padStart(2, '0') + ' / ' + String(nav.total).padStart(2, '0');
     previous.disabled = !nav.previous || busy;
     next.disabled = !nav.next || busy;
     find('.menu-prev').disabled = previous.disabled;
     find('.menu-next').disabled = next.disabled;
-    nextDraft.hidden = !draftList || !nav.next;
+    const review = presentation.state === DETAIL_STATE.REVIEW_DRAFT;
+    const pending = [DETAIL_STATE.QUEUED, DETAIL_STATE.IN_PROGRESS].includes(presentation.state);
+    nextDraft.hidden = !nav.next || !(review || pending);
+    nextDraft.firstElementChild.textContent = review ? 'Далі без збереження' : 'Наступне питання';
     nextDraft.disabled = busy;
     primary.dataset.action = presentation.primaryAction?.action || '';
     primary.hidden = !presentation.primaryAction;
     primary.textContent = presentation.primaryAction?.label || '';
     find('.reader-dock').hidden = nextDraft.hidden && primary.hidden;
-    primary.disabled = anchor.disabled = edit.disabled = busy;
+    primary.disabled = anchor.disabled = quickEdit.disabled = edit.disabled = busy;
     context.element.inert = busy;
     const anchored = hasAnchor(current);
     anchor.setAttribute('aria-pressed', String(anchored));
@@ -175,7 +182,7 @@ export function createQuestionInspector({
 
   function updateNavigation(isDraftList) {
     draftList = isDraftList;
-    back.replaceChildren(createChevronIcon('left'), draftList ? 'Чернетки' : 'Бібліотека');
+    back.textContent = draftList ? '← Чернетки' : '← Усі питання';
     if (current) renderControls();
   }
 
@@ -188,35 +195,50 @@ export function createQuestionInspector({
     const isDraft = state === DETAIL_STATE.REVIEW_DRAFT;
     element.hidden = false;
     error.hidden = true;
-    size.hidden = !draft && !answer?.text;
+    const body = draft || presentation.content || answer?.text || '';
+    const run = question.workflow?.latest_run;
+    size.hidden = !body;
     element.dataset.state = state;
-    title.textContent = questionTitle(question);
-    title.classList.toggle('is-long', title.textContent.length > 30);
-    const changed = isDraft && question.workflow.latest_run.question_changed;
+    title.textContent = question.text;
+    const changed = isDraft && run.question_changed;
     find('.snapshot-warning').hidden = !changed;
-    find('.review-hint').hidden = state !== DETAIL_STATE.READY_FOR_RESEARCH;
+    const ready = state === DETAIL_STATE.READY_FOR_RESEARCH;
+    find('.review-hint').hidden = !ready;
+    find('.review-hint').textContent = ready ? presentation.description : '';
     const saved = researchContextFromWorkflow(question.workflow);
     const count = saved.thoughts.length;
-    const contextLabel = count ? 'Контекст · ' + count + (count === 1 ? ' думка' : count < 5 ? ' думки' : ' думок') : 'Контекст';
-    find('summary').replaceChildren(createClipIcon(), isDraft ? contextLabel : 'Контекст');
+    find('summary').textContent = count ? 'Контекст · ' + count : 'Контекст';
     find('.original-question').textContent = '';
-    column.dataset.state = state;
-    reader.render(draft || answer?.text || '');
-    const minutes = readingMinutes(reader.element.textContent);
+    reader.render(body);
+    const headline = find('.answer-headline');
+    headline.textContent = body ? run?.answer_headline?.trim() || '' : '';
+    headline.hidden = !headline.textContent;
+    const src = body && run?.illustration_url;
+    if (src && /^(https:\/\/|\/(?!\/))/.test(src)) {
+      if (art.getAttribute('src') !== src) {
+        art.hidden = false;
+        art.src = src;
+      }
+    } else {
+      art.hidden = true;
+      art.removeAttribute('src');
+    }
     setExpanded(false);
-    find('.reading-meta').textContent = [
-      isDraft ? 'Чернетка ШІ' : formatQuestionDate(question.created_at),
-      minutes ? minutes + ' хв' : null,
-    ].filter(Boolean).join('   ·   ');
-    find('.research-state').hidden = state === DETAIL_STATE.READY_FOR_RESEARCH || !presentation.title || state === DETAIL_STATE.ANSWER;
-    find('h2').textContent = presentation.title || '';
-    find('.research-state p').textContent = presentation.description || '';
+    element.scrollTop = 0;
+    find('.reading-heading').scrollTop = 0;
+    const meta = find('.reading-meta');
+    meta.hidden = !isDraft && !body;
+    meta.replaceChildren(isDraft ? createEditIcon() : createCheckIcon(),
+      isDraft ? 'Чернетка ШІ' : presentation.answerNoteId ? 'Збережено в Notes' : 'Відповідь збережено');
+    find('.research-state').hidden = !presentation.title || Boolean(body);
+    find('.research-state h2').textContent = presentation.title || '';
+    find('.research-state p').textContent = ready ? '' : presentation.description || '';
     const readOnly = contextMode === DETAIL_CONTEXT_MODE.SUMMARY;
-    if (readOnly) details.append(context.element);
+    if (isDraft) details.append(context.element);
     else column.insertBefore(context.element, reader.element);
     context.setValue(readOnly ? (isDraft ? {} : saved) : drafts.get(question.id) ?? saved);
     context.setMode(contextMode);
-    details.hidden = !readOnly;
+    details.hidden = !isDraft;
     details.open = false;
     message.textContent = '';
     contextLoaded = !isDraft;
@@ -246,9 +268,12 @@ export function createQuestionInspector({
   nextDraft.onclick = next.onclick = () => onNavigate(getNavigation(current.id).next);
   find('.menu-prev').onclick = () => { menu.close(); previous.click(); };
   find('.menu-next').onclick = () => { menu.close(); next.click(); };
-  size.setAttribute('aria-pressed', 'false');
-  size.onclick = () => size.setAttribute('aria-pressed', String(element.classList.toggle('large-type')));
-  edit.onclick = () => {
+  size.setAttribute('aria-checked', 'false');
+  size.onclick = () => {
+    menu.close();
+    size.setAttribute('aria-checked', String(element.classList.toggle('large-type')));
+  };
+  quickEdit.onclick = edit.onclick = () => {
     menu.close();
     onEdit(current);
   };
@@ -292,12 +317,16 @@ export function createQuestionInspector({
   function refresh(updated) {
     if (!current) return;
     if (updated && !busy) {
+      const pageTop = element.scrollTop;
       const top = scroll.scrollTop;
+      const questionTop = find('.reading-heading').scrollTop;
       const focused = document.activeElement;
       const expanded = title.classList.contains('is-expanded');
       open(updated, draftList);
       if (expanded) setExpanded(true);
+      element.scrollTop = pageTop;
       scroll.scrollTop = top;
+      find('.reading-heading').scrollTop = questionTop;
       if (focused?.isConnected && focused !== document.body) focused.focus({preventScroll: true});
     } else renderControls();
   }

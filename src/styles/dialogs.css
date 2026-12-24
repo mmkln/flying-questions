@@ -20,7 +20,7 @@ dialog button { min-height: 44px }
   min-height: min(240px, 35dvh);
   max-height: 54dvh;
   background: transparent;
-  font: 18px/1.5 var(--book);
+  font: 18px/1.5 var(--ui);
 }
 .question-editor-footer, .question-editor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
 .question-editor-actions { margin-left: auto }
@@ -38,9 +38,9 @@ dialog button { min-height: 44px }
 }
 .thought-picker header, .thought-picker-scope, .thought-search-box { display: flex; align-items: center }
 .thought-picker header { gap: 6px }
-.thought-picker h2 { font: 500 22px var(--book); flex: 1 }
+.thought-picker h2 { font: 500 22px var(--ui); flex: 1 }
 .thought-picker-close { order: -1; width: 44px; margin-left: -14px; color: var(--accent) }
-.thought-picker-done { color: var(--accent); font: 500 18px var(--book) }
+.thought-picker-done { color: var(--accent); font: 500 18px var(--ui) }
 .thought-search-box {
   padding: 0 14px;
   border: 1px solid var(--line);
@@ -52,7 +52,7 @@ dialog button { min-height: 44px }
 .thought-search-box:focus-within { outline: 1px solid var(--accent) }
 .thought-search-box svg { width: 20px }
 .thought-picker-search { flex: 1; min-width: 0; min-height: 44px; color: var(--ink); background: transparent; outline: none; border: 0 }
-.thought-picker-scope { font: italic 18px var(--book); gap: 12px; margin-top: 12px }
+.thought-picker-scope { font: italic 18px var(--ui); gap: 12px; margin-top: 12px }
 .thought-picker-scope::after { content: ""; flex: 1; height: 1px; background: var(--line) }
 .thought-picker-list { overflow: auto; overscroll-behavior: contain; list-style: none; padding: 0; margin: 0; min-height: 0; max-height: 50dvh }
 .thought-picker-option {
@@ -71,7 +71,7 @@ dialog button { min-height: 44px }
 .thought-picker-check { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--muted) }
 .thought-picker-check svg { width: 18px }
 .is-selected .thought-picker-check { background: var(--solid); color: white; border-color: var(--solid) }
-.thought-picker-copy { font: 18px/1.45 var(--book); overflow-wrap: anywhere }
+.thought-picker-copy { font: 18px/1.45 var(--ui); overflow-wrap: anywhere }
 .thought-picker-kind, .thought-picker-footer, .thought-picker-empty { color: var(--muted) }
 .thought-picker-footer { text-align: center; padding-bottom: env(safe-area-inset-bottom) }
 @media (max-width: 680px) {
