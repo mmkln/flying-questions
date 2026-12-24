@@ -1,3 +1,4 @@
+import { createWorkspaceLayout } from './workspace-layout.js';
 import { createPlusIcon } from './icons.js';
 import { createQuestionRefresh } from './question-refresh.js';
 import {
@@ -90,14 +91,16 @@ questionInspector = createQuestionInspector({
   onClose: returnToLibrary,
 });
 let disposeAccountMenu = () => {};
+let layout;
 let questionsMain = null;
 let questionsList = null;
 let questions = [];
 let refresh;
 document.addEventListener('keydown', event => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k'
-      && !selectedQuestionId && questionsList && !document.querySelector('dialog[open]')) {
+      && (!selectedQuestionId || layout.desktop.matches) && questionsList && !document.querySelector('dialog[open]')) {
     event.preventDefault();
+    layout.collapse(false);
     questionsList.focusSearch();
   }
 });
@@ -106,14 +109,14 @@ let themeMode = normalizeThemeMode(document.documentElement.dataset.themeMode);
 
 function renderThemeButton() {
   const labels = {
-    [ThemeMode.SYSTEM]: 'System',
-    [ThemeMode.LIGHT]: 'Light',
-    [ThemeMode.DARK]: 'Dark',
+    [ThemeMode.SYSTEM]: 'Системний',
+    [ThemeMode.LIGHT]: 'Світлий',
+    [ThemeMode.DARK]: 'Темний',
   };
   const label = labels[themeMode];
 
   themeButton.dataset.mode = themeMode;
-  themeButton.title = `Appearance: ${label}`;
+  themeButton.title = `Вигляд: ${label}`;
   themeButton.setAttribute('aria-label', `Appearance: ${label}`);
 }
 
@@ -214,13 +217,13 @@ function createAccountMenu(account, { sessionChecking = false } = {}) {
     firstDivider.setAttribute('role', 'separator');
     switchAccountButton.type = 'button';
     switchAccountButton.setAttribute('role', 'menuitem');
-    switchAccountButton.textContent = 'Switch Account…';
+    switchAccountButton.textContent = 'Змінити обліковий запис…';
     secondDivider.className = 'account-menu-divider';
     secondDivider.setAttribute('role', 'separator');
     signOutButton.type = 'button';
     signOutButton.className = 'account-destructive';
     signOutButton.setAttribute('role', 'menuitem');
-    signOutButton.textContent = 'Sign Out';
+    signOutButton.textContent = 'Вийти';
     themeButton.setAttribute('role', 'menuitem');
     popover.append(
       identity,
@@ -300,11 +303,25 @@ function createShell({ account = null, sessionChecking = false } = {}) {
 
     workspace.className = 'questions-workspace';
     listPane.className = 'questions-list-pane';
-    workspace.append(listPane, questionInspector.element);
+    const library = document.createElement('aside');
+    library.className = 'library-pane';
+    library.id = 'library';
+    library.append(toolbar, listPane);
+    const empty = document.createElement('p');
+    empty.className = 'reader-empty';
+    empty.textContent = 'Оберіть питання';
+    workspace.append(library, questionInspector.element, empty);
+    layout = createWorkspaceLayout(workspace, account.id);
+    layout.desktop.addEventListener('change', onLayoutChange);
     main.append(workspace);
-    shell.append(toolbar, main);
+    shell.classList.add('authenticated');
+    shell.append(main);
     app.replaceChildren(shell);
-    disposeAccountMenu = accountMenu.dispose;
+    disposeAccountMenu = () => {
+      layout.desktop.removeEventListener('change', onLayoutChange);
+      questionsList?.dispose();
+      accountMenu.dispose();
+    };
     return listPane;
   }
 
@@ -326,7 +343,7 @@ function createNewQuestionButton() {
   plus.append(createPlusIcon());
   plus.setAttribute('aria-hidden', 'true');
   label.className = 'new-question-label';
-  label.textContent = 'New question';
+  label.textContent = 'Нове питання';
   button.append(plus, label);
   button.addEventListener('click', () => questionEditor.openForCreate());
 
@@ -335,7 +352,9 @@ function createNewQuestionButton() {
 
 function renderSignedOut(message = 'Sign in to view your questions.') {
   questionsMain = null;
+  questionsList?.dispose();
   questionsList = null;
+  questions = [];
   listQuery = normalizeQuestionQuery();
   selectedQuestionId = null;
   questionInspector?.reset();
@@ -373,13 +392,21 @@ function visibleQuestions() {
 function showQuestion(question, fromHistory = false) {
   if (!fromHistory) {
     const url = '#question/' + question.id;
-    if (selectedQuestionId) history.replaceState(history.state, '', url);
+    if (layout.desktop.matches || selectedQuestionId) history.replaceState(history.state, '', url);
     else history.pushState({ fromLibrary: true }, '', url);
   }
   selectedQuestionId = question.id;
-  questionsMain.hidden = true;
-  app.querySelector('.app-toolbar').hidden = true;
-  questionInspector.open(question, listQuery.status === QuestionStatusFilter.DRAFT_READY);
+  layout.select(question.id);
+  questionsList.setSelected(question.id, layout.desktop.matches);
+  questionInspector.open(question, listQuery.status === QuestionStatusFilter.DRAFT_READY, !fromHistory);
+}
+
+function onLayoutChange() {
+  layout.collapse(false);
+  if (!selectedQuestionId && layout.desktop.matches) syncRoute();
+  else if (selectedQuestionId && !layout.desktop.matches && !location.hash) {
+    history.replaceState(null, '', '#question/' + selectedQuestionId);
+  }
 }
 
 function returnToLibrary() {
@@ -392,15 +419,14 @@ function returnToLibrary() {
 
 function syncRoute() {
   if (!questionsList) return;
-  const target = questions.find(q => '#question/' + q.id === location.hash);
+  const target = location.hash ? layout.initial(questions, location.hash) : layout.initial(visibleQuestions(), '');
   if (target) return showQuestion(target, true);
   const oldId = selectedQuestionId;
   selectedQuestionId = null;
   questionInspector.close();
-  questionsMain.hidden = false;
-  app.querySelector('.app-toolbar').hidden = false;
+  layout.select(null);
+  questionsList.setSelected(null);
   if (oldId) {
-    renderQuestions();
     questionsList.restoreFocus(oldId);
   }
 }
@@ -409,7 +435,8 @@ window.addEventListener('popstate', syncRoute);
 window.addEventListener('keydown', event => {
   if (event.key === 'Escape' && selectedQuestionId && !event.defaultPrevented &&
       !document.querySelector('dialog[open], [aria-expanded="true"][aria-haspopup="menu"]')) {
-    returnToLibrary();
+    if (layout.desktop.matches) layout.collapse(false);
+    else returnToLibrary();
   }
 });
 
@@ -431,6 +458,7 @@ function renderQuestions() {
     questionsMain.replaceChildren(questionsList.element);
   }
 
+  questionInspector.updateNavigation(listQuery.status === QuestionStatusFilter.DRAFT_READY);
   refresh?.schedule();
   questionsList.render({
     questions: visibleQuestions(),
@@ -510,7 +538,8 @@ async function refreshQuestions() {
 }
 
 async function materializeQuestionAnswer(_question, runId) {
-  const nextId = getQuestionNavigation(visibleQuestions(), _question.id).next?.id;
+  const nav = getQuestionNavigation(visibleQuestions(), _question.id);
+  const nextId = nav.next?.id ?? (layout.desktop.matches ? nav.previous?.id : null);
   await materializeQuestionDraft(API_URL, getAccessToken(), runId);
   const [saved] = await loadQuestions(API_URL, getAccessToken(), { ids: [_question.id] });
   if (saved?.id === _question.id) {
@@ -520,7 +549,10 @@ async function materializeQuestionAnswer(_question, runId) {
   if (selectedQuestionId === _question.id && listQuery.status === QuestionStatusFilter.DRAFT_READY) {
     const next = visibleQuestions().find(q => q.id === nextId);
     if (next) showQuestion(next);
-    else returnToLibrary();
+    else if (layout.desktop.matches) {
+      history.replaceState(null, '', location.pathname + location.search);
+      syncRoute();
+    } else returnToLibrary();
     return null;
   }
   return questions.find((question) => question.workflow?.latest_run?.id === runId) || null;
@@ -552,7 +584,7 @@ async function renderAuthenticated(account) {
   });
   questionsMain = main;
   questionsList = null;
-  renderLoading(main, 'Loading questions…');
+  renderLoading(main, 'Завантаження питань…');
 
   try {
     await refreshQuestions();

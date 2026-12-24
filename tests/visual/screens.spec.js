@@ -10,12 +10,13 @@ async function capture(page, info, name) {
     if (await box.isVisible()) expect(await box.evaluate(e=>e.scrollWidth-e.clientWidth), selector).toBeLessThanOrEqual(1);
   }
   const reference = {
+    'reference layouts': ['desktop','dark','mobile','setup'],
     '426-light': ['library', 'picker'],
     '390-dark': ['failed'],
     '1440-light': ['reader', 'drafts'],
   };
   if (reference[info.title]?.includes(name)) {
-    await expect(page).toHaveScreenshot(info.title + '-' + name + '.png', { maxDiffPixelRatio: 0.003 });
+    await expect(page).toHaveScreenshot(info.title.replaceAll(' ','-') + '-' + name + '.png', { maxDiffPixelRatio: 0.003 });
   }
   await page.screenshot({path: info.outputPath(name + '.png'), animations:'disabled'});
 }
@@ -28,7 +29,7 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await openLibrary(page);
     const tab = name => page.locator('.library-tabs button').filter({ hasText:name }).click();
     const row = page.locator('.question-row');
-    const back = () => page.locator('.library-back').click();
+    const back = async () => width < 1000 && page.locator('.library-back').click();
     await page.locator('.account-trigger').click();
     await expect(page.locator('.account-popover')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -38,7 +39,7 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await page.locator('.library-anchor').click();
     await expect(row).toHaveCount(1);
     await page.locator('.library-anchor').click();
-    await tab('In progress');
+    await tab('У роботі');
     await expect(row).toHaveCount(3);
     await capture(page,info,'library');
     await page.locator('.library-failed').click();
@@ -46,7 +47,10 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     const toggle = page.locator('.heading-toggle');
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded','true');
-    await page.getByLabel('Previous question').click();
+    if (width <= 680) {
+      await page.getByLabel('Question actions').click();
+      await page.locator('.menu-prev').click();
+    } else await page.getByLabel('Previous question').click();
     await expect(toggle).toBeHidden();
     await expect(page.locator('.research-context-note')).toHaveValue('Додай приклад вправ.');
     await capture(page,info,'failed');
@@ -58,7 +62,7 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await page.locator('.thought-picker-done').click();
     await expect(page.locator('.research-context-thought')).toHaveCount(2);
     await back();
-    await tab('Drafts');
+    await tab('Чернетки');
     await expect(page.locator('.library-failed')).toBeHidden();
     await capture(page,info,'drafts');
     await row.first().click();
@@ -68,7 +72,7 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await page.locator('.reader-next').click();
     await expect(page.locator('.reader-next')).toBeHidden();
     await back();
-    await tab('All');
+    await tab('Усі');
     await row.last().scrollIntoViewIfNeeded();
     const list = page.locator('.questions-list');
     const top = await list.evaluate(e=>e.scrollTop);
@@ -82,8 +86,56 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await capture(page,info,'search');
     await page.locator('.question-search-clear').click();
     await page.getByRole('searchbox').blur();
-    await tab('Answered');
+    await tab('Готові');
     await row.first().click();
-    await expect(page.locator('.question-inspector-primary')).toHaveText('Open in Notes');
+    await expect(page.locator('.question-inspector-primary')).toHaveText('Відкрити в Notes');
   });
 }
+test('split and stack retain instructions, selection and search', async ({page}) => {
+  await page.setViewportSize({width:1100,height:800});
+  await openLibrary(page);
+  await page.locator('.question-row').last().click();
+  const input = page.locator('.research-context-note');
+  await input.fill('Не загубити текст');
+  await page.locator('.sidebar-toggle').click();
+  await expect(page.locator('.library-pane')).toBeHidden();
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('searchbox')).toBeFocused();
+  await page.getByRole('searchbox').fill('увага');
+  await expect(page.locator('.reader-toolbar nav')).toBeHidden();
+  await page.setViewportSize({width:390,height:844});
+  await expect(input).toHaveValue('Не загубити текст');
+  await page.locator('.library-back').click();
+  await expect(page.getByRole('searchbox')).toHaveValue('увага');
+  await page.setViewportSize({width:1100,height:800});
+  await expect(page.locator('.question-row[aria-current]')).toHaveCount(1);
+});
+test('reference layouts', async ({page},info) => {
+  const draft = 'Увага допомагає обрати, що зараз важливе, і відсіяти решту.\n\n## Під час читання\n\nКоли телефон поруч, навіть коротке сповіщення може перервати думку. Повернутися до тексту легко. Відновити хід думки — складніше.\n\nСпробуй залишити його в іншій кімнаті на десять хвилин. Чи стало легше читати?';
+  const titles = ['Як працює увага?', 'Як спростити планування?', 'Що запускає стан потоку?', 'Чому ми забуваємо прочитане?', 'Як читати складні тексти?', 'Що таке довіра до себе?', 'Коли варто змінити думку?', 'Як розвивати пам’ять?'];
+  const summaries = ['Увага допомагає обрати, що зараз важливе…','Простіші плани частіше виконуються, бо…','Потік виникає, коли завдання достатньо…','Ми краще пам’ятаємо те, що пов’язане з…','Складні тексти стають зрозумілішими, коли…','Це впевненість, що можна спиратися на…','Коли з’являються нові факти або ширший…'];
+  const rows = titles.map((text,i) => ({
+    text, id:String(i), created_at:'2026-09-10',
+    meta: [2,5].includes(i) ? {navigation:{anchor:{createdAt:1}}} : {},
+    workflow:{status:'draft_ready', context_thoughts:[{id:'a',text:'А'},{id:'b',text:'Б'}],
+      latest_run:{id:'run',draft,summary:summaries[i]}},
+  }));
+  rows.push({id:'extra', text:titles[0], created_at:'2026-09-10'});
+  await page.setViewportSize({width:1586,height:992});
+  await openLibrary(page,rows);
+  await page.locator('.library-tabs button').nth(1).click();
+  await capture(page,info,'desktop');
+  await page.setViewportSize({width:512,height:1024});
+  await page.emulateMedia({colorScheme:'dark'});
+  await capture(page,info,'dark');
+  await page.locator('.library-back').click();
+  await page.emulateMedia({colorScheme:'light'});
+  await page.locator('.library-tabs button').first().click();
+  await capture(page,info,'mobile');
+  await page.locator('.question-row').last().click();
+  await page.locator('.research-context-note').fill('Поясни на прикладі читання.');
+  await page.locator('.research-context-add-thoughts').click();
+  for (const index of [0,1]) await page.locator('.thought-picker-option').nth(index).click();
+  await page.locator('.thought-picker-done').click();
+  await capture(page,info,'setup');
+});

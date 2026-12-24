@@ -31,20 +31,20 @@ export function getQuestionDetailPresentation(question) {
   if (!workflow) {
     return {
       state: DETAIL_STATE.READY_FOR_RESEARCH,
-      sectionLabel: 'Research',
+      sectionLabel: 'Дослідження',
       title: 'Create a research draft',
       description: 'Review it before saving anything as an answer.',
       contextMode: DETAIL_CONTEXT_MODE.EDITABLE,
-      primaryAction: { action: 'queue', label: 'Research with AI' },
+      primaryAction: { action: 'queue', label: 'Дослідити з ШІ' },
     };
   }
 
   if (workflow.status === WORKFLOW_STATUS.QUEUED) {
     return {
       state: DETAIL_STATE.QUEUED,
-      sectionLabel: 'Research',
-      title: 'Research requested',
-      description: 'A draft will appear here when it is ready.',
+      sectionLabel: 'Дослідження',
+      title: 'Питання в черзі',
+      description: 'Готова чернетка з’явиться тут.',
       contextMode: questionHasResearchContext(question)
         ? DETAIL_CONTEXT_MODE.SUMMARY
         : DETAIL_CONTEXT_MODE.HIDDEN,
@@ -54,9 +54,9 @@ export function getQuestionDetailPresentation(question) {
   if (workflow.status === WORKFLOW_STATUS.IN_PROGRESS) {
     return {
       state: DETAIL_STATE.IN_PROGRESS,
-      sectionLabel: 'Research',
-      title: 'Preparing a draft',
-      description: 'You can return to your library while research continues.',
+      sectionLabel: 'Дослідження',
+      title: 'Готуємо чернетку',
+      description: 'Можна повернутися до бібліотеки, поки триває дослідження.',
       contextMode: questionHasResearchContext(question)
         ? DETAIL_CONTEXT_MODE.SUMMARY
         : DETAIL_CONTEXT_MODE.HIDDEN,
@@ -66,11 +66,11 @@ export function getQuestionDetailPresentation(question) {
   if (workflow.status === WORKFLOW_STATUS.FAILED) {
     return {
       state: DETAIL_STATE.FAILED,
-      sectionLabel: 'Research',
-      title: 'Research couldn\'t finish',
-      description: 'Your question and AI context are still here. You can try again.',
+      sectionLabel: 'Дослідження',
+      title: 'Не вдалося завершити дослідження',
+      description: 'Питання та контекст збережено. Спробуй ще раз.',
       contextMode: DETAIL_CONTEXT_MODE.EDITABLE,
-      primaryAction: { action: 'queue', label: 'Try again' },
+      primaryAction: { action: 'queue', label: 'Спробувати ще' },
     };
   }
 
@@ -81,7 +81,7 @@ export function getQuestionDetailPresentation(question) {
       draft: latestRun.draft,
       runId: latestRun.id,
       contextMode: DETAIL_CONTEXT_MODE.SUMMARY,
-      primaryAction: { action: 'create-answer', label: 'Save to Notes' },
+      primaryAction: { action: 'create-answer', label: 'Зберегти в Notes' },
     };
   }
 
@@ -91,10 +91,10 @@ export function getQuestionDetailPresentation(question) {
       return {
         state: DETAIL_STATE.ANSWER_SAVED,
         sectionLabel: 'Answer',
-        title: 'Answer saved',
+        title: 'Відповідь збережено',
         answerNoteId,
         contextMode: DETAIL_CONTEXT_MODE.HIDDEN,
-        primaryAction: { action: 'open-answer-note', label: 'Open in Notes' },
+        primaryAction: { action: 'open-answer-note', label: 'Відкрити в Notes' },
       };
     }
 
@@ -103,7 +103,7 @@ export function getQuestionDetailPresentation(question) {
       state: answer ? DETAIL_STATE.ANSWER
         : DETAIL_STATE.ANSWER_SAVED,
       sectionLabel: 'Answer',
-      title: 'Answer saved',
+      title: 'Відповідь збережено',
       answer,
       contextMode: DETAIL_CONTEXT_MODE.HIDDEN,
       primaryAction: null,
@@ -112,8 +112,8 @@ export function getQuestionDetailPresentation(question) {
 
   return {
     state: DETAIL_STATE.QUEUED,
-    sectionLabel: 'Research',
-    title: 'Research requested',
+    sectionLabel: 'Дослідження',
+    title: 'Питання в черзі',
     contextMode: DETAIL_CONTEXT_MODE.HIDDEN,
   };
 }

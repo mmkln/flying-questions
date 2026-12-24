@@ -59,7 +59,7 @@ export function createQuestionEditor({
 
   cancelButton.className = 'question-editor-secondary';
   cancelButton.type = 'button';
-  cancelButton.textContent = 'Cancel';
+  cancelButton.textContent = 'Скасувати';
 
   saveButton.className = 'question-editor-primary';
   saveButton.type = 'submit';
@@ -104,11 +104,11 @@ export function createQuestionEditor({
     opener = document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
-    title.textContent = session.mode === 'create' ? 'New question' : 'Edit question';
+    title.textContent = session.mode === 'create' ? 'Нове питання' : 'Змінити питання';
     textarea.value = session.originalText;
-    textarea.placeholder = 'Write a question…';
+    textarea.placeholder = 'Введи питання…';
     textarea.setAttribute('aria-label', 'Question text');
-    saveButton.textContent = session.mode === 'create' ? 'Create' : 'Save';
+    saveButton.textContent = session.mode === 'create' ? 'Створити' : 'Зберегти';
     status.hidden = true;
     setBusy(false);
     updateCounter();

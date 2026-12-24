@@ -20,32 +20,25 @@ function compactText(value) {
 
 export function createResearchContextEditor({ onAddThoughts } = {}) {
   const element = document.createElement('section');
-  const heading = document.createElement('p');
-  const toggle = createButton('Add research context', 'research-context-toggle');
   const content = document.createElement('div');
   const noteLabel = document.createElement('label');
   const note = document.createElement('textarea');
   const thoughtsHeader = document.createElement('div');
   const thoughtsLabel = document.createElement('p');
-  const addThoughts = createButton('Add thoughts', 'research-context-add-thoughts');
+  const addThoughts = createButton('Додати думки', 'research-context-add-thoughts');
   addThoughts.prepend(createPlusIcon());
   const thoughts = document.createElement('ul');
   const summary = document.createElement('div');
   let value = normalizeResearchContext();
   let mode = 'hidden';
-  let expanded = false;
-
   element.className = 'research-context';
-  heading.className = 'question-inspector-section-label';
-  heading.textContent = 'Research context';
-  toggle.setAttribute('aria-expanded', 'false');
   content.className = 'research-context-editable';
   noteLabel.className = 'instructions-label';
-  noteLabel.textContent = 'Instructions for AI';
+  noteLabel.textContent = 'Вказівки для ШІ';
   note.className = 'research-context-note';
   note.rows = 3;
   note.maxLength = 5000;
-  note.placeholder = 'Context, constraints, links, or preferred format…';
+  note.placeholder = 'Що варто врахувати?';
   note.setAttribute('aria-label', 'Instructions for AI');
   noteLabel.htmlFor = 'research-context-note';
   note.id = 'research-context-note';
@@ -54,13 +47,13 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   thoughtsLabel.className = 'research-context-thoughts-label';
   thoughts.className = 'research-context-thoughts';
   thoughts.setAttribute('aria-label', 'Selected thoughts');
-  thoughtsHeader.append(thoughtsLabel, addThoughts);
+  thoughtsHeader.append(thoughtsLabel);
   const hint = document.createElement('p');
   hint.className = 'graph-hint';
-  hint.textContent = 'AI may also consider directly linked thoughts.';
-  content.append(noteLabel, note, thoughtsHeader, thoughts, hint);
+  hint.textContent = 'ШІ також може врахувати безпосередньо пов’язані думки.';
+  content.append(noteLabel, note, thoughtsHeader, thoughts, addThoughts, hint);
   summary.className = 'research-context-summary';
-  element.append(heading, toggle, content, summary);
+  element.append(content, summary);
 
   function renderThoughts({ editable }) {
     thoughts.replaceChildren();
@@ -119,27 +112,16 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
 
     element.hidden = mode === 'hidden';
     element.classList.toggle('is-summary', isSummary);
-    heading.hidden = true;
-    toggle.hidden = !canEdit || expanded;
-    toggle.textContent = '+ Add instructions';
-    toggle.setAttribute('aria-expanded', String(expanded));
     content.hidden = !canEdit;
-    note.hidden = noteLabel.hidden = !expanded;
+    hint.hidden = value.thoughts.length > 0;
     summary.hidden = !isSummary || !hasContext;
     note.value = value.note;
-    thoughtsLabel.textContent = value.thoughts.length
-      ? `Added thoughts   ${value.thoughts.length} / ${MAX_RESEARCH_CONTEXT_THOUGHTS}`
-      : '';
+    thoughtsLabel.textContent = 'Контекст';
     addThoughts.disabled = value.thoughts.length >= MAX_RESEARCH_CONTEXT_THOUGHTS;
     renderThoughts({ editable: canEdit });
     renderSummary();
   }
 
-  toggle.addEventListener('click', () => {
-    expanded = !expanded;
-    render();
-    if (expanded) requestAnimationFrame(() => note.focus());
-  });
   note.addEventListener('input', () => {
     value = normalizeResearchContext({ ...value, note: note.value });
   });
@@ -152,15 +134,13 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
     getValue() {
       return normalizeResearchContext(value);
     },
-    setMode(nextMode, { showInstructions = false } = {}) {
+    setMode(nextMode) {
       mode = nextMode;
-      if (mode !== 'editable') expanded = false;
-      else if (showInstructions) expanded = true;
       render();
     },
     setValue(nextValue) {
       value = normalizeResearchContext(nextValue);
-      expanded = Boolean(value.note);
+
       render();
     },
     setThoughts(nextThoughts) {

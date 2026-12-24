@@ -1,7 +1,7 @@
 .question-search {
   display: flex;
   align-items: center;
-  width: clamp(215px, 19vw, 300px);
+  width: auto;
   border: 1px solid var(--line);
   border-radius: 10px;
   color: var(--muted);
@@ -15,7 +15,7 @@
   background: none;
   color: var(--ink);
   border: none;
-  font: 16px var(--book);
+  font: 16px var(--ui);
   outline: none;
 }
 .question-search:focus-within { outline: 2px solid var(--accent) }
@@ -25,7 +25,7 @@
 .question-search-input::-webkit-search-cancel-button { appearance: none }
 :is(input, textarea)::placeholder { color: var(--muted); opacity: .9 }
 input, textarea { caret-color: var(--accent) }
-@media (max-width: 840px) {
+@media (max-width: 999px) {
   .question-search { flex: 1; min-width: 0; width: auto }
   .question-search button { height: 44px; color: var(--accent) }
   .question-search svg { width: 27px; height: 27px }
@@ -37,7 +37,7 @@ input, textarea { caret-color: var(--accent) }
 }
 /* Prevent iOS Safari from zooming the page when a text control gets focus. */
 @media (max-width: 900px), (pointer: coarse) {
-  body :is(input,textarea,select) { font-size: 16px !important }
+  body :is(input,textarea,select) { font-size: max(16px, var(--field-size,16px)) !important }
 }
 .question-inspector-menu-container, .question-filter-menu-container { position: relative }
 .account-popover, .question-inspector-menu, .question-filter-menu {
@@ -70,4 +70,11 @@ input, textarea { caret-color: var(--accent) }
 .question-filter-menu-item::after { content: attr(data-count); float: right; color: var(--muted) }
 @media (max-height: 560px) {
   .question-filter-menu { max-height: calc(100dvh - 210px) }
+}
+@media (min-width:681px) { .menu-prev, .menu-next { display:none } }
+@media (max-width:999px) {
+  .app-toolbar:has(.question-search:focus-within, .question-search input:not(:placeholder-shown)) .new-question-button {display:none}
+  .question-search-input { width:0 }
+  .question-filter-trigger svg {display:none}
+  .question-filter-trigger::before { content:""; display:block; margin:auto; width:24px; height:24px; background:currentColor; mask:url("../assets/filter.svg") center/contain no-repeat }
 }

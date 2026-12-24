@@ -19,14 +19,14 @@ export const QuestionStatusFilter = Object.freeze({
 const knownStatusFilters = new Set(Object.values(QuestionStatusFilter));
 
 const STATUS_FILTER_LABELS = Object.freeze({
-  [QuestionStatusFilter.ACTIVE]: 'In progress',
-  [QuestionStatusFilter.ALL]: 'Any research state',
-  [QuestionStatusFilter.READY]: 'Ready to research',
-  [QuestionStatusFilter.QUEUED]: 'Queued',
-  [QuestionStatusFilter.IN_PROGRESS]: 'Researching',
-  [QuestionStatusFilter.DRAFT_READY]: 'Draft ready',
-  [QuestionStatusFilter.FAILED]: 'Needs attention',
-  [QuestionStatusFilter.CLOSED]: 'Answered',
+  [QuestionStatusFilter.ACTIVE]: 'У роботі',
+  [QuestionStatusFilter.ALL]: 'Усі стани',
+  [QuestionStatusFilter.READY]: 'Без відповіді',
+  [QuestionStatusFilter.QUEUED]: 'У черзі',
+  [QuestionStatusFilter.IN_PROGRESS]: 'Досліджується',
+  [QuestionStatusFilter.DRAFT_READY]: 'Чернетка готова',
+  [QuestionStatusFilter.FAILED]: 'Потрібна увага',
+  [QuestionStatusFilter.CLOSED]: 'Готові',
 });
 
 export function normalizeQuestionQuery(query = {}) {

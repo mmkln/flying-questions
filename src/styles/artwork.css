@@ -1,63 +1,30 @@
-.library-hero, .reading-heading { position: relative; isolation: isolate }
 .library-hero {
-  min-height: clamp(158px, 19vh, 204px);
-  display: flex;
-  align-items: center;
+  position: relative;
+  height: clamp(94px, 28vw, 144px);
+
 }
-.library-hero::before, .reading-heading::before {
+.library-hero::after {
   content: "";
   position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset: 0 0 0 auto;
-  width: 62%;
-  background: var(--landscape) right 20% / cover no-repeat;
-  mix-blend-mode: multiply;
-  mask-image: linear-gradient(to right, transparent, black 44%, black 92%, transparent);
+  inset: auto 0 0 auto;
+  width: min(69%, 330px);
+  aspect-ratio: 320 / 112;
+  background: var(--accent);
+  mask: url('../assets/flight.svg') right bottom / contain no-repeat;
 }
-html[data-theme=dark] :is(.library-hero,.reading-heading)::before { mix-blend-mode: screen; opacity: .8 }
-.reading-heading::before {
-  width: min(34vw, 480px);
-  right: min(0px, (var(--reader-width) - 100vw) / 2);
-  height: 180px;
-  top: -50px;
-}
-[data-state=review_draft] .reading-heading::before,
-[data-state=answer] .reading-heading::before {
-  background: url('../wave.svg') center / 100% 100% no-repeat;
-  mask-image: linear-gradient(90deg, transparent, black 44%, black);
-  transform: rotate(-12deg) scale(.93,1.15);
-  transform-origin: center;
-}
-@media (max-width: 1150px) {
-  .reading-heading::before { display: none }
-}
-@media (max-width: 840px) {
-  .library-hero { min-height: clamp(126px, 34vw, 164px); align-items: flex-start; padding-top: 24px }
-  .library-hero::before {
-    background-position: right 35%;
-    width: 86%;
-    right: calc(-1 * var(--gutter));
-    top: 4%;
-    mask-image: linear-gradient(to right, transparent, black 65%);
-  }
-  .reading-column:is([data-state=failed],[data-state=ready_for_research]) .reading-heading::after {
+@media (min-width:1000px) and (min-height:600px) {
+  .reading-column::before {
     content: "";
+    background: url('../assets/crane.svg') right top / contain no-repeat;
     display: block;
-    margin-right: calc(-1 * var(--gutter));
-    height: clamp(90px, 27vw, 155px);
-    background: var(--landscape) right 30% / cover no-repeat;
-    mask-image: linear-gradient(to right, transparent, black 55%);
-    mix-blend-mode: multiply;
+    margin-left: auto;
+    width: 70%;
+    aspect-ratio: 644 / 150;
+    margin-bottom: -6.5%;
+    pointer-events: none;
   }
-  html[data-theme=dark] .reading-column .reading-heading::after { mix-blend-mode: screen }
+  html[data-theme=dark] .reading-column::before { filter: brightness(1.65) }
 }
-@media (max-height: 560px) {
-  .library-hero, .reading-heading::after { display: none !important }
-}
-/* Fade the lower edge when the illustration is wider than its crop. */
-.library-hero::before, .reading-column:is([data-state=failed],[data-state=ready_for_research]) .reading-heading::after {
-  mask-image: linear-gradient(to right, transparent, black 54%),
-              linear-gradient(to top, transparent, black 22%);
-  mask-composite: intersect;
+@media (max-height:620px), (min-width:1000px) {
+  .library-hero { display:none }
 }

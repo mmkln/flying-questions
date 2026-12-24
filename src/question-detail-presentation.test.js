@@ -29,7 +29,7 @@ test('presents an unqueued question as ready for research', () => {
   assert.equal(presentation.contextMode, DETAIL_CONTEXT_MODE.EDITABLE);
   assert.deepEqual(presentation.primaryAction, {
     action: 'queue',
-    label: 'Research with AI',
+    label: 'Дослідити з ШІ',
   });
 });
 
@@ -38,10 +38,10 @@ test('presents queued and in-progress workflow states without a draft', () => {
   const inProgress = getQuestionDetailPresentation(questionWith('in_progress'));
 
   assert.equal(queued.state, DETAIL_STATE.QUEUED);
-  assert.equal(queued.title, 'Research requested');
+  assert.equal(queued.title, 'Питання в черзі');
   assert.equal(queued.contextMode, DETAIL_CONTEXT_MODE.HIDDEN);
   assert.equal(inProgress.state, DETAIL_STATE.IN_PROGRESS);
-  assert.equal(inProgress.title, 'Preparing a draft');
+  assert.equal(inProgress.title, 'Готуємо чернетку');
 });
 
 test('shows saved research context only as a summary after queuing', () => {
@@ -71,9 +71,9 @@ test('lets a failed question be retried without losing its context', () => {
   const presentation = getQuestionDetailPresentation(questionWith('failed'));
 
   assert.equal(presentation.state, DETAIL_STATE.FAILED);
-  assert.equal(presentation.title, 'Research couldn\'t finish');
+  assert.equal(presentation.title, 'Не вдалося завершити дослідження');
   assert.equal(presentation.contextMode, DETAIL_CONTEXT_MODE.EDITABLE);
-  assert.equal(presentation.primaryAction.label, 'Try again');
+  assert.equal(presentation.primaryAction.label, 'Спробувати ще');
 });
 
 test('opens the draft immediately with read-only context and an explicit save', () => {
@@ -81,7 +81,7 @@ test('opens the draft immediately with read-only context and an explicit save', 
   const result = getQuestionDetailPresentation(question);
   assert.equal(result.state, DETAIL_STATE.REVIEW_DRAFT);
   assert.equal(result.contextMode, DETAIL_CONTEXT_MODE.SUMMARY);
-  assert.deepEqual(result.primaryAction, { action: 'create-answer', label: 'Save to Notes' });
+  assert.deepEqual(result.primaryAction, { action: 'create-answer', label: 'Зберегти в Notes' });
 });
 
 test('legacy saved answers are readable without another save action', () => {
@@ -102,6 +102,6 @@ test('opens a Majom Note instead of rendering a remote answer as a thought', () 
   assert.equal(presentation.answerNoteId, 'note-id');
   assert.deepEqual(presentation.primaryAction, {
     action: 'open-answer-note',
-    label: 'Open in Notes',
+    label: 'Відкрити в Notes',
   });
 });

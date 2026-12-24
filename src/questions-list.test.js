@@ -19,7 +19,7 @@ test('summarizes only the active filters in the toolbar', () => {
   assert.equal(getActiveFilterSummary({ scope: 'all', status: 'all' }), '');
   assert.equal(
     getActiveFilterSummary({ scope: 'anchored', status: 'draft_ready' }),
-    'Anchored · Draft ready',
+    'Закріплені · Чернетка готова',
   );
 });
 

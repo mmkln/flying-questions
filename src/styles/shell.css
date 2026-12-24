@@ -63,7 +63,7 @@
 .theme-button[data-mode="light"] .theme-icon-light,
 .theme-button[data-mode="dark"] .theme-icon-dark { display: inline-block }
 .account-popover .theme-button::after { content: attr(title); margin-left: 8px }
-@media (max-width: 840px) {
+@media (max-width: 999px) {
   .app-title span { display: none }
   .app-title { font-size: clamp(19px, 5.3vw, 23px) }
   .app-title::before { width: clamp(30px, 10vw, 42px); margin-right: 8px }
@@ -75,3 +75,48 @@
   .new-question-label { display: none }
 }
 @media (max-height: 560px) { .app-toolbar { min-height: 52px } }
+.authenticated { display: block }
+.questions-workspace { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) }
+.library-pane { min-height: 0; min-width:0; display: grid; grid-template-columns:minmax(0,1fr); grid-template-rows: auto minmax(0,1fr); position: relative }
+.reader-empty { margin: auto; color: var(--muted); font: 24px var(--book) }
+.has-selection .reader-empty { display:none }
+.authenticated .app-toolbar { border:0; min-height:clamp(62px,16vw,84px) }
+.authenticated .app-title { font-size:clamp(18px,6.1vw,30px) }
+.authenticated .new-question-button { color:var(--ink); background:none; padding:0; width:44px; justify-content:center }
+.new-question-plus svg { width:27px; height:27px }
+.new-question-label { display:none }
+@media (max-width:999px) {
+  .has-selection .library-pane, .reader-empty, .sidebar-toggle { display:none }
+  .app-title::before { background:var(--ink) }
+  .app-toolbar-actions { gap:clamp(0px,3vw - 8px,12px) }
+}
+@media (min-width:1000px) {
+  .questions-workspace { grid-template-columns:clamp(365px,32vw,508px) minmax(0,1fr) }
+  .questions-workspace.is-collapsed { grid-template-columns:minmax(0,1fr) }
+  .is-collapsed .library-pane, .library-back.library-back { display:none }
+  .library-pane {
+    --pad:clamp(16px,1.6vw,26px);
+    background:var(--sidebar);
+    border-right:1px solid var(--line);
+  }
+  .library-pane .app-toolbar {
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:0;
+    padding:0 var(--pad);
+    min-height:0;
+  }
+  .app-toolbar-leading { min-height:clamp(70px,9.5vh,96px); padding-left:10px }
+  .library-pane .app-toolbar-actions { display:contents }
+  .library-pane .app-title { font-size:clamp(20px,1.86vw,30px) }
+  .library-pane .app-title::before { width:clamp(42px,4vw,62px) }
+  .question-search { grid-column:1/-1; grid-row:2; width:auto }
+  .question-search-input { font: 17px var(--ui); height:46px }
+  .library-pane .account-menu { position:absolute; bottom:14px; left:var(--pad) }
+  .library-pane :is(.account-popover,.question-filter-menu) { bottom:calc(100% + 6px); top:auto; max-height:min(420px, 100dvh - 90px) }
+  .library-pane .account-popover { left:0; right:auto }
+  .sidebar-toggle { justify-self:start }
+}
+@media (max-height:560px) {
+  .authenticated .app-toolbar, .app-toolbar-leading { min-height:48px }
+}

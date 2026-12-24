@@ -27,14 +27,14 @@ const questions = [
   workflow: status ? {status, queued_at:date, ...extra} : null,
 }));
 
-export async function openLibrary(page) {
+export async function openLibrary(page, rows = questions) {
   await page.addInitScript(() => localStorage.setItem('flying-questions:refresh-token:v1','fixture'));
   await page.route('**/api/v1/**', route => {
     const path = new URL(route.request().url()).pathname;
     const payloads = {
       '/api/v1/auth/token/refresh/': { access:'fixture' },
       '/api/v1/auth/sso/me/': { user:{ id:'fixture', email:'m@example.test' } },
-      '/api/v1/questions/inbox/': questions,
+      '/api/v1/questions/inbox/': rows,
       '/api/v1/questions/updates/': [],
       '/api/v1/questions/runs/run/': { id:'run', question_snapshot: questions[4].text, context_thoughts_snapshot:thoughts.slice(0,2) },
     };

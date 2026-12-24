@@ -32,7 +32,7 @@ export function createThoughtPicker({
   form.className = 'thought-picker';
   form.method = 'dialog';
   title.id = 'thought-picker-title';
-  title.textContent = 'Add thoughts';
+  title.textContent = 'Додати думки';
   close.type = 'button';
   close.className = 'thought-picker-close';
   close.setAttribute('aria-label', 'Close');
@@ -40,9 +40,9 @@ export function createThoughtPicker({
   header.append(title, close);
   search.type = 'search';
   search.className = 'thought-picker-search';
-  search.placeholder = 'Search all thoughts';
+  search.placeholder = 'Пошук серед думок';
   search.autocomplete = 'off';
-  search.setAttribute('aria-label', 'Search all thoughts');
+  search.setAttribute('aria-label', 'Пошук серед думок');
   scope.className = 'thought-picker-scope';
   status.className = 'thought-picker-status';
   status.hidden = true;
@@ -51,7 +51,7 @@ export function createThoughtPicker({
   count.className = 'thought-picker-count';
   done.type = 'button';
   done.className = 'thought-picker-done';
-  done.textContent = 'Done';
+  done.textContent = 'Готово';
   header.append(done);
   footer.append(count);
   const searchBox = document.createElement('div');
@@ -61,7 +61,7 @@ export function createThoughtPicker({
   dialog.append(form);
   document.body.append(dialog);
 
-  function renderList(thoughts = [], emptyMessage = 'No thoughts found.') {
+  function renderList(thoughts = [], emptyMessage = 'Думок не знайдено.') {
     const selectableThoughts = thoughts.filter(
       (thought) => thought?.id && thought.id !== activeQuestionId,
     );
@@ -113,14 +113,14 @@ export function createThoughtPicker({
   }
 
   function renderCount() {
-    count.textContent = `${selected.length} of ${MAX_RESEARCH_CONTEXT_THOUGHTS} selected`;
+    count.textContent = `${selected.length} з ${MAX_RESEARCH_CONTEXT_THOUGHTS} вибрано`;
   }
 
   async function showResults(
     loader,
     {
       label,
-      empty = 'No thoughts found.',
+      empty = 'Думок не знайдено.',
       loading = 'Loading…',
     } = {},
   ) {
@@ -166,8 +166,8 @@ export function createThoughtPicker({
     await showResults(
       (options) => loadSuggestions?.(questionId, options) || [],
       {
-        label: 'Directly linked',
-        empty: 'No directly connected thoughts. Search all thoughts instead.',
+        label: 'Пов’язані напряму',
+        empty: 'No directly connected thoughts. Пошук серед думок instead.',
       },
     );
   }
@@ -185,8 +185,8 @@ export function createThoughtPicker({
         void showResults(
           (options) => loadSuggestions?.(activeQuestionId, options) || [],
           {
-            label: 'Directly linked',
-            empty: 'No directly connected thoughts. Search all thoughts instead.',
+            label: 'Пов’язані напряму',
+            empty: 'No directly connected thoughts. Пошук серед думок instead.',
           },
         );
         return;
@@ -194,7 +194,7 @@ export function createThoughtPicker({
       void showResults(
         (options) => searchThoughts?.(query, options) || [],
         {
-          label: 'All thoughts',
+          label: 'Усі думки',
           loading: 'Searching…',
           empty: `No thoughts match “${query}”.`,
         },

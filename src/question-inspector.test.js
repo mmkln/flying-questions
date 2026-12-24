@@ -33,7 +33,7 @@ test('context survives navigation and a double click materializes a draft once',
   button.click();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(save.mock.callCount(), 1);
-  assert.equal(button.textContent, 'Open in Notes');
+  assert.equal(button.textContent, 'Відкрити в Notes');
   inspector.open({...b, text: 'Updated?', workflow: {status:'draft_ready', latest_run:{
     draft:'Original answer', title:'Old?', question_changed:true,
   }}});

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 644 150">
+  <defs>
+    <linearGradient id="red" x2=".8" y2="1"><stop stop-color="#df5b67"/><stop offset="1" stop-color="#750225"/></linearGradient>
+    <linearGradient id="pink" x2="1" y2=".75"><stop stop-color="#f8c7c0"/><stop offset="1" stop-color="#ce746f"/></linearGradient>
+    <filter id="paper"><feTurbulence baseFrequency=".7" numOctaves="3"/></filter>
+    <clipPath id="folds"><path d="M412 103 484 73 449 2 543 45 554 70 599 10 613 6 644 19 609 12 567 105 531 113 493 137 502 101Z"/></clipPath>
+  </defs>
+  <path d="M2 139C150 37 310 141 341 66S81 99 148 140M272 108Q395 182 497 109" stroke="#951032" stroke-dasharray="6 8" stroke-width="1.2" fill="none"/>
+  <g clip-path="url(#folds)">
+    <path fill="#670824" d="M410 0H645V138H410Z"/>
+    <path fill="url(#red)" d="m412 103 72-30 83 32-76-10Z"/>
+    <path fill="#48091c" d="m484 73 18 28 65 4Z"/>
+    <path fill="url(#red)" d="m493 137 9-36 65 4-36 8Z"/>
+    <path fill="#c64b58" d="m502 101 29 12-38 24Z"/>
+    <path fill="url(#red)" d="M449 2 543 45 567 105 484 73Z"/>
+    <path fill="url(#pink)" d="M449 2 543 94 484 73Z"/>
+    <path fill="#8a0f2a" d="m543 45-7 37 31 23Z"/>
+    <path fill="url(#red)" d="m554 70 45-60 10 2-42 93Z"/>
+    <path fill="#500119" d="m599 10 10 2-42 93Z"/>
+    <path fill="url(#red)" d="m599 10 14-4 31 13Z"/>
+    <path stroke="#ffd4c5" stroke-width=".85" fill="none" d="m449 2 94 92 24 11-83-32m18 28 65 4 32-95 45 9"/>
+    <path filter="url(#paper)" opacity=".21" d="M410 0H645V138H410Z"/>
+  </g>
+</svg>
