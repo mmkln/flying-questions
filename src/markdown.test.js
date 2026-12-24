@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { JSDOM } from 'jsdom';
 import createDOMPurify from 'dompurify';
 import { renderMarkdown } from './markdown.js';
-import { rowPreview } from './questions-list.js';
+import { previewText } from './markdown.js';
 
 test('draft formatting survives without executable markup or remote images', () => {
   const { window } = new JSDOM();
@@ -14,8 +14,8 @@ test('draft formatting survives without executable markup or remote images', () 
   window.close();
 });
 
-test('list preview skips Markdown heading and preserves workflow label elsewhere', () => {
+test('list preview skips Markdown heading', () => {
   const q = { workflow: { status: 'draft_ready', latest_run: { draft: '## Heading\n\n**Answer**' } } };
-  assert.equal(rowPreview(q, 'draft_ready'), 'Answer');
-  assert.equal(rowPreview(q, 'all'), 'Draft ready');
+  assert.equal(previewText(q.workflow.latest_run.draft), 'Answer');
+
 });

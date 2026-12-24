@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { questionTitle, readingMinutes } from './question-content.js';
 import { selectQuestions } from './question-query.js';
-import { rowPreview } from './questions-list.js';
+import { rowMetadata } from './questions-list.js';
 import { createQuestionRefresh } from './question-refresh.js';
 
 test('editorial metadata never replaces original search or a changed question', () => {
   const run = { title:'Title', summary:'Intro', draft:'Body' };
   const q = {text:'Original', workflow:{status:'draft_ready',latest_run:run}};
   assert.equal(questionTitle(q),'Title');
-  assert.equal(rowPreview(q,'draft_ready'),'Intro');
+  assert.equal(rowMetadata(q,'draft_ready','Чернетка'),'1 хв');
   for (const text of ['original','title']) assert.deepEqual(selectQuestions([q],{text}),[q]);
   run.question_changed = true;
   assert.equal(questionTitle(q),'Original');

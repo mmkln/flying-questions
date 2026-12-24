@@ -14,6 +14,8 @@
   --action-text: white;
   --display: "Prata", Georgia, serif;
   --ui: "Manrope Variable", system-ui, sans-serif;
+  --body-size: clamp(18px, 1.3vw, 21px);
+  --list-size: clamp(18px, 1.42vw, 24px);
   --gutter: clamp(16px, 3.2vw, 72px);
   --split: 38.85%;
 }

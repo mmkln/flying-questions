@@ -1,3 +1,4 @@
+import { getQuestionDensity, readingMinutes } from './question-content.js';
 import { hasAnchor } from './anchors.js';
 import { createContextMenu } from './context-menu.js';
 import {
@@ -11,9 +12,10 @@ import {
   DETAIL_CONTEXT_MODE,
   DETAIL_STATE,
   getQuestionDetailPresentation,
+  getSnapshotPresentation,
 } from './question-detail-presentation.js';
 import { createResearchContextEditor } from './research-context-editor.js';
-import { hasResearchContext, researchContextFromWorkflow } from './research-context.js';
+import { researchContextFromWorkflow } from './research-context.js';
 import { createThoughtPicker } from './thought-picker.js';
 
 import { createQuestionReader } from './question-reader.js';
@@ -54,10 +56,13 @@ export function createQuestionInspector({
     </section>
     <div class="reading-scroll">
       <div class="reading-column">
-        <p class="reading-meta"></p>
+        <div class="reading-header">
+          <p class="reading-meta"></p>
+          <button class="context-toggle" aria-expanded="false" aria-controls="reading-context"></button>
+        </div>
         <div class="research-state"><h2></h2><p></p></div>
         <p class="snapshot-warning" role="status" hidden>Чернетка відповідає на попередню версію питання. Саме її буде збережено в Notes.</p>
-        <details><summary></summary><p role="status"></p><p class="original-question"></p></details>
+        <section id="reading-context" hidden><p role="status"></p><p class="original-question" hidden></p></section>
         <img class="answer-art" alt="" referrerpolicy="no-referrer" hidden>
         <h2 class="answer-headline" hidden></h2>
       </div>
@@ -102,8 +107,17 @@ export function createQuestionInspector({
   const size = find('.reader-size');
   const primary = find('.question-inspector-primary');
   const error = find('[role=alert]');
-  const details = find('details');
-  const message = find('details p');
+  const details = find('#reading-context');
+  const toggle = find('.context-toggle');
+  const message = details.querySelector('[role=status]');
+  const original = find('.original-question');
+  function setContextOpen(open) {
+    details.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  function showCount(count) {
+    toggle.textContent = count ? 'Контекст · ' + count : 'Контекст';
+  }
   const edit = find('[role=menuitem]');
   const trigger = find('[aria-haspopup]');
   const quickEdit = find('.reader-edit');
@@ -152,7 +166,7 @@ export function createQuestionInspector({
     menu.close();
     current = null;
     element.hidden = true;
-    details.open = false;
+    setContextOpen(false);
   }
 
   function renderControls() {
@@ -200,19 +214,20 @@ export function createQuestionInspector({
     size.hidden = !body;
     element.dataset.state = state;
     title.textContent = question.text;
+    element.dataset.questionDensity = getQuestionDensity(question.text);
     const changed = isDraft && run.question_changed;
     find('.snapshot-warning').hidden = !changed;
     const ready = state === DETAIL_STATE.READY_FOR_RESEARCH;
     find('.review-hint').hidden = !ready;
     find('.review-hint').textContent = ready ? presentation.description : '';
     const saved = researchContextFromWorkflow(question.workflow);
-    const count = saved.thoughts.length;
-    find('summary').textContent = count ? 'Контекст · ' + count : 'Контекст';
-    find('.original-question').textContent = '';
-    reader.render(body);
+    showCount(saved.thoughts.length);
+    original.hidden = true;
+    original.textContent = '';
     const headline = find('.answer-headline');
     headline.textContent = body ? run?.answer_headline?.trim() || '' : '';
     headline.hidden = !headline.textContent;
+    reader.render(body, { hasHeadline: !headline.hidden });
     const src = body && run?.illustration_url;
     if (src && /^(https:\/\/|\/(?!\/))/.test(src)) {
       if (art.getAttribute('src') !== src) {
@@ -227,9 +242,12 @@ export function createQuestionInspector({
     element.scrollTop = 0;
     find('.reading-heading').scrollTop = 0;
     const meta = find('.reading-meta');
-    meta.hidden = !isDraft && !body;
+    find('.reading-header').hidden = !isDraft && !body;
+    const minutes = readingMinutes(body);
+    const label = isDraft ? 'Чернетка ШІ'
+      : presentation.answerNoteId ? 'Збережено в Notes' : 'Відповідь збережено';
     meta.replaceChildren(isDraft ? createEditIcon() : createCheckIcon(),
-      isDraft ? 'Чернетка ШІ' : presentation.answerNoteId ? 'Збережено в Notes' : 'Відповідь збережено');
+      minutes ? label + ' · ' + minutes + ' хв' : label);
     find('.research-state').hidden = !presentation.title || Boolean(body);
     find('.research-state h2').textContent = presentation.title || '';
     find('.research-state p').textContent = ready ? '' : presentation.description || '';
@@ -238,8 +256,8 @@ export function createQuestionInspector({
     else column.insertBefore(context.element, reader.element);
     context.setValue(readOnly ? (isDraft ? {} : saved) : drafts.get(question.id) ?? saved);
     context.setMode(contextMode);
-    details.hidden = !isDraft;
-    details.open = false;
+    toggle.hidden = !isDraft || !presentation.runId;
+    setContextOpen(false);
     message.textContent = '';
     contextLoaded = !isDraft;
     updateNavigation(isDraftList);
@@ -247,18 +265,28 @@ export function createQuestionInspector({
     if (focus) title.focus({ preventScroll: true });
   }
 
-  details.ontoggle = async () => {
-    if (!details.open || contextLoaded || !current) return;
+  toggle.onclick = async () => {
+    setContextOpen(details.hidden);
+    if (details.hidden || contextLoaded || !current) return;
+    contextLoaded = true;
     const version = revision;
     message.textContent = 'Завантаження контексту…';
     try {
       const snapshot = await onLoadContext(presentation.runId);
       if (version !== revision) return;
-      find('.original-question').textContent = snapshot.question || current.text;
+      const view = getSnapshotPresentation(snapshot, current.text);
+      original.hidden = !view.original;
+      original.textContent = view.original ? 'Початкове питання: ' + view.original : '';
       context.setValue(snapshot);
-      message.textContent = hasResearchContext(snapshot) ? '' : 'Немає додаткового контексту.';
-      contextLoaded = true;
+      showCount(view.count);
+      message.textContent = '';
+      if (view.empty) {
+        setContextOpen(false);
+        if (document.activeElement === toggle) title.focus({ preventScroll: true });
+        toggle.hidden = true;
+      }
     } catch {
+      if (version === revision) contextLoaded = false;
       if (version === revision) message.textContent = 'Не вдалося завантажити контекст. Відкрий його ще раз.';
     }
   };

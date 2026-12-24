@@ -1,4 +1,4 @@
-import { editorialRun, questionTitle, readingMinutes } from './question-content.js';
+import { questionTitle, readingMinutes } from './question-content.js';
 import { hasAnchor } from './anchors.js';
 import { createContextMenu } from './context-menu.js';
 import { createAnchorIcon, createSearchIcon, createFilterIcon, createStateIcon, createAlertIcon } from './icons.js';
@@ -7,9 +7,6 @@ import {
   QuestionScope,
   QuestionStatusFilter,
 } from './question-query.js';
-import { getWorkflowLabel } from './question-workflow.js';
-
-import { previewText } from './markdown.js';
 
 const tabs = [
   [QuestionStatusFilter.ALL, 'Усі'],
@@ -23,15 +20,13 @@ export function shouldShowAttention(query, counts) {
     [QuestionStatusFilter.ALL, QuestionStatusFilter.ACTIVE].includes(query.status);
 }
 
-export function rowPreview(question, filter) {
-  const run = question.workflow?.latest_run;
-  if (filter === QuestionStatusFilter.DRAFT_READY) return editorialRun(question)?.summary?.trim() || previewText(run?.draft);
-  if (filter === QuestionStatusFilter.CLOSED) return editorialRun(question)?.summary?.trim() || previewText(run?.answer?.text) || 'Збережено в Notes';
-  const label = getWorkflowLabel(question.workflow, 'list');
-  const queued = question.workflow?.queued_at;
-  if (filter !== QuestionStatusFilter.ACTIVE) return label;
-  const date = formatQuestionDate(queued || question.created_at, true);
-  return date ? label + ' · ' + date : label;
+export function rowMetadata(question, filter, status) {
+  if (filter === QuestionStatusFilter.DRAFT_READY) {
+    const minutes = readingMinutes(question.workflow?.latest_run?.draft);
+    if (minutes) return minutes + ' хв';
+  }
+  if (filter === QuestionStatusFilter.CLOSED) return formatQuestionDate(question.created_at) || status;
+  return status;
 }
 
 const statusFilterOptions = [
@@ -103,9 +98,7 @@ function createQuestionRowView({ onSelect } = {}) {
 
   const number = document.createElement('span');
   number.className = 'question-index';
-  const preview = document.createElement('span');
-  preview.className = 'question-preview';
-  content.append(text, preview);
+  content.append(text);
   button.append(number, content, anchor, stateIcon, workflow);
   article.append(button);
 
@@ -127,14 +120,19 @@ function createQuestionRowView({ onSelect } = {}) {
 
     const state = article.dataset.state;
     stateIcon.replaceChildren(createStateIcon(state));
-    const minutes = state === 'draft_ready' && readingMinutes(question.workflow.latest_run?.draft);
     const status = {
       ready: 'Без відповіді', queued: 'У черзі', in_progress: 'Досліджується',
       failed: 'Потрібна увага', draft_ready: 'Чернетка', closed: 'Збережено',
     }[state];
-    workflow.textContent = status;
-    preview.textContent = ['closed','draft_ready'].includes(filter) ? rowPreview(question, filter) : '';
-    button.title = [formatQuestionDate(question.created_at, true), minutes ? minutes + ' хв' : ''].filter(Boolean).join(' · ');
+    const metadata = rowMetadata(question, filter, status);
+    workflow.textContent = metadata;
+    if (metadata !== status) {
+      const description = document.createElement('span');
+      description.className = 'sr-only';
+      description.textContent = status + ' · ';
+      workflow.prepend(description);
+    }
+    button.title = [status, formatQuestionDate(question.created_at, true)].filter(Boolean).join(' · ');
     anchor.hidden = !hasAnchor(question);
   }
 
@@ -239,6 +237,9 @@ export function createQuestionsList({ onQueryChange, onSelect, onSearch } = {}) 
   emptyState.className = 'empty-state';
   emptyState.hidden = true;
   list.className = 'questions-list';
+  list.addEventListener('scroll', () => {
+    toolbar.classList.toggle('is-scrolled', list.scrollTop > 48);
+  }, { passive: true });
   list.hidden = true;
   const searchButton = document.createElement('button');
   searchButton.type = 'button';

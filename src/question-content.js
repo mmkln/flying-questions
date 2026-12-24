@@ -14,3 +14,9 @@ export function questionTitle(question) {
 export function readingMinutes(text) {
   return Math.ceil((text?.match(/\S+/gu)?.length || 0) / 200);
 }
+
+export function getQuestionDensity(text) {
+  const length = text.trim().length;
+  if (length <= 100) return 'short';
+  return length <= 300 ? 'regular' : 'long';
+}

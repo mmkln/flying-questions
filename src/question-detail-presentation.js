@@ -1,5 +1,5 @@
 import { getLatestRun, WORKFLOW_STATUS } from './question-workflow.js';
-import { hasResearchContext } from './research-context.js';
+import { hasResearchContext, normalizeResearchContext } from './research-context.js';
 
 export const DETAIL_STATE = Object.freeze({
   READY_FOR_RESEARCH: 'ready_for_research',
@@ -117,4 +117,12 @@ export function getQuestionDetailPresentation(question) {
     title: 'Питання в черзі',
     contextMode: DETAIL_CONTEXT_MODE.HIDDEN,
   };
+}
+
+// The run snapshot, not today's editable workflow, tells us what the AI saw.
+export function getSnapshotPresentation(snapshot, currentText) {
+  const { note, thoughts } = normalizeResearchContext(snapshot);
+  const question = snapshot.question?.trim();
+  const original = question && question !== currentText.trim() ? question : '';
+  return { original, count: thoughts.length, empty: !original && !note.trim() && !thoughts.length };
 }

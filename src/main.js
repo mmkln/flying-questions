@@ -49,6 +49,7 @@ import './styles/dialogs.css';
 import './styles/research.css';
 import './styles/library.css';
 import './styles/reader.css';
+import './styles/article.css';
 
 const THEME_STORAGE_KEY = 'flying-questions:theme:v1';
 const MAJOM_NOTE_URL_TEMPLATE = String(

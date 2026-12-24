@@ -20,7 +20,7 @@ async function capture(page, info, name) {
   }
   await page.screenshot({path: info.outputPath(name + '.png'), animations:'disabled'});
 }
-const sizes = [[320,720],[375,812],[390,844],[426,923],[768,1024],[1440,900],[1920,1080]];
+const sizes = [[320,720],[375,812],[390,844],[426,923],[768,1024],[1024,768],[1366,768],[1440,900],[1920,1080]];
 for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) {
   test(width + '-' + colorScheme, async ({page},info) => {
     await page.setViewportSize({width,height});
@@ -69,7 +69,7 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await capture(page,info,'drafts');
     await row.first().click();
     await capture(page,info,'reader');
-    await page.locator('summary').click();
+    await page.locator('.context-toggle').click();
     await expect(page.locator('.research-context-summary li')).toHaveCount(2);
     await page.locator('.reader-next').click();
     await expect(page.locator('.reader-next')).toBeHidden();

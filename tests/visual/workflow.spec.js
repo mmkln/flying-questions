@@ -110,3 +110,26 @@ test('edit, anchor, back, forward, and independent scrolling on short desktop', 
   await page.keyboard.press('Escape');
   await expect(page.locator('.library-pane')).toBeVisible();
 });
+
+test('long article without artwork, empty snapshot and short question', async ({page}) => {
+  await page.setViewportSize({width:1344,height:976});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const text = 'Що змінює практику навчання?';
+  const draft = '## Коротка відповідь\n\n**Є кілька причин.** Далі — приклади.\n\n'
+    + '| A | B |\n|---|---|\n| ' + 'x'.repeat(500) + ' | 2 |\n\n'
+    + '## Аргумент\n\nТекст для перевірки.\n\n'.repeat(300);
+  await openLibrary(page,[{id:'one',text,created_at:'2026-09-10',
+    workflow:{status:'draft_ready',latest_run:{id:'empty',draft}}}]);
+  await page.route('**/questions/runs/empty/',route=>route.fulfill({json:{id:'empty',question_snapshot:text}}));
+  await page.locator('.question-row').click();
+  await expect(page.locator('.answer-opening')).toHaveText('Є кілька причин.');
+  await expect(page.locator('.answer-art')).toBeHidden();
+  const heading = page.locator('.reading-heading');
+  expect(await heading.evaluate(e=>e.scrollHeight-e.clientHeight)).toBe(0);
+  expect(await page.locator('.reading-scroll').evaluate(e=>e.scrollWidth-e.clientWidth)).toBe(0);
+  await page.locator('.context-toggle').click();
+  await expect(page.locator('.context-toggle')).toBeHidden();
+  await expect(page.locator('.original-question')).toBeHidden();
+  await page.locator('.reading-scroll').evaluate(e=>{e.scrollTop=e.scrollHeight;});
+  await expect(page.locator('.question-inspector-primary')).toBeInViewport();
+});
