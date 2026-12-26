@@ -2,23 +2,14 @@ export function initialSelection(rows, hash) {
   return rows.find(row => hash === '#question/' + row.id) ?? null;
 }
 
-export function createWorkspaceLayout(root) {
-  const list = root.querySelector('.library-pane');
+export function createWorkspaceLayout(root, onChange) {
+  const split = matchMedia('(min-width: 1000px)');
+  split.addEventListener('change', onChange);
   return {
-    enter(button, open) {
-      if (!document.startViewTransition ||
-          !matchMedia('(min-width:1000px) and (prefers-reduced-motion:no-preference)').matches) {
-        return open();
-      }
-      button.classList.add('entering');
-      document.startViewTransition(() => {
-        button.classList.remove('entering');
-        open();
-      });
-    },
+    dispose() { split.removeEventListener('change', onChange); },
+    get split() { return split.matches; },
     select(id) {
       root.classList.toggle('has-selection', Boolean(id));
-      list.hidden = Boolean(id);
     },
   };
 }

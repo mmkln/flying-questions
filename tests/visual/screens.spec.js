@@ -10,6 +10,7 @@ async function capture(page, info, name) {
     if (await box.isVisible()) expect(await box.evaluate(e=>e.scrollWidth-e.clientWidth), selector).toBeLessThanOrEqual(1);
   }
   const reference = {
+    'split reader keeps the list, context and selection in sync': ['silver'],
     'reference layouts': ['desktop','dark','mobile','setup'],
     '426-light': ['library', 'picker'],
     '390-dark': ['failed'],
@@ -29,7 +30,10 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await openLibrary(page);
     const tab = name => page.locator('.library-tabs button').filter({ hasText:name }).click();
     const row = page.locator('.question-row');
-    const back = async () => page.locator('.library-back').click();
+    const back = async () => {
+      if (width < 1000) await page.locator('.library-back').click();
+      else await expect(page.locator('.library-pane')).toBeVisible();
+    };
     await page.locator('.account-trigger').click();
     await expect(page.locator('.account-popover')).toBeVisible();
     await page.keyboard.press('Escape');
@@ -49,10 +53,8 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
       await toggle.click();
       await expect(toggle).toHaveAttribute('aria-expanded','true');
     } else await expect(page.locator('.reading-heading')).toBeVisible();
-    if (width <= 680) {
-      await page.getByLabel('Question actions').click();
-      await page.locator('.menu-prev').click();
-    } else await page.getByLabel('Previous question').click();
+    await page.getByLabel('Question actions').click();
+    await page.locator('.menu-prev').click();
     await expect(toggle).toBeHidden();
     await expect(page.locator('.research-context-note')).toHaveValue('Додай приклад вправ.');
     await capture(page,info,'failed');
@@ -105,7 +107,7 @@ test('workspace retains instructions across resize and search', async ({page}) =
   await page.keyboard.press('Control+k');
   await expect(page.getByRole('searchbox')).toBeFocused();
   await page.getByRole('searchbox').fill('увага');
-  await expect(page.locator('.reader-toolbar nav')).toBeHidden();
+  await expect(page.locator('.detail-page')).toBeHidden();
 
   await expect(page.getByRole('searchbox')).toHaveValue('увага');
   await page.setViewportSize({width:1100,height:800});
@@ -142,4 +144,47 @@ test('reference layouts', async ({page},info) => {
   for (const index of [0,1]) await page.locator('.thought-picker-option').nth(index).click();
   await page.locator('.thought-picker-done').click();
   await capture(page,info,'setup');
+});
+
+test('split reader keeps the list, context and selection in sync', async ({page},info) => {
+  const titles = [
+    'Як спростити планування?',
+    'Як зрозуміти, що я справді засвоїв ідею, а не просто впізнаю знайомий текст?',
+    'Чим потік відрізняється від мотивації?',
+    'Коли варто довіряти інтуїції?',
+    'Як перевірити бізнес-ідею без запуску продукту?',
+    'Чому ми відкладаємо важливі рішення?',
+    'Що робить команду сильною?',
+    'Як помітити прогалини у знаннях?',
+  ];
+  const draft = [
+    'Закрий текст і спробуй пояснити ідею на власному прикладі. Якщо без підказки вдається лише повторити знайомі слова, перевір, де саме губиться зв’язок.',
+    '## Спробуй на практиці',
+    'Уяви, що пояснюєш ідею другові, який не читав цієї книжки. З чого ти почнеш? Який приклад допоможе йому зрозуміти суть?',
+    'Наступного дня спробуй ще раз — без конспекту.',
+  ].join('\n\n');
+  const rows = titles.map((text,i) => ({
+    id:String(i), text, created_at:'2026-09-10',
+    workflow:{ status:'draft_ready', context_thoughts:[{id:'a',text:'А'},{id:'b',text:'Б'}],
+      latest_run:{id:'run'+i, draft:i===1 ? draft : draft.repeat([15,1,21,12,18,15,12,24][i])} },
+  }));
+  await page.setViewportSize({width:1586,height:992});
+  await openLibrary(page,rows);
+  await page.locator('.library-tabs button').nth(1).click();
+  await page.locator('.question-row').nth(1).click();
+  const heading = page.locator('#question-heading');
+  await expect(heading).toHaveText(titles[1]);
+  await expect(page.locator('.question-row[aria-current]')).toContainText(titles[1]);
+  await capture(page,info,'silver');
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('searchbox');
+  await expect(search).toBeFocused();
+  await expect(heading).toBeVisible();
+  await search.fill('інтуїції');
+  await expect(heading).toHaveText(titles[3]);
+  await search.fill('немає такого запиту');
+  await expect(heading).toBeHidden();
+  await expect(page.locator('.empty-state')).toBeVisible();
+  await search.clear();
+  await expect(heading).toHaveText(titles[0]);
 });

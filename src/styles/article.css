@@ -1,11 +1,11 @@
 .question-reader {
   width:100%; max-width:68ch; margin-top:clamp(22px,3vh,44px);
-  font:450 var(--body-size)/1.68 var(--ui);
+  font:400 var(--body-size)/1.35 var(--display);
   letter-spacing:-.008em;
 }
 .large-type .question-reader { font-size:calc(var(--body-size) * 1.25) }
 .question-reader :is(h1,h2,h3,h4,h5,h6) {
-  font:650 1.35em/1.3 var(--ui); margin:1.85em 0 .7em;
+  font:800 1.13em/1.3 var(--ui); margin:1.25em 0 .45em;
   letter-spacing:-.025em; text-wrap:balance;
 }
 .question-reader p { margin:0 0 1.1em }
@@ -17,13 +17,11 @@
 .question-reader :is(pre,table) { display:block; overflow:auto; background:var(--wash); padding:14px; font-size:.9em; border-radius:10px }
 .question-reader :is(td,th) { padding:8px; border-bottom:1px solid var(--line) }
 .question-reader :is(.answer-title,.answer-opening) {
-  display:block; font:400 clamp(1.8em,3.4vw,3em)/1.2 var(--display);
+  display:block; font:750 1.1em/1.35 var(--ui);
   letter-spacing:-.035em; margin:0 0 .65em; text-wrap:balance;
 }
-.question-reader .answer-lead { font-size:1.22em; line-height:1.5; font-weight:500; margin-bottom:1.5em }
 .question-reader .answer-kicker { font:550 .9em/1.5 var(--ui); color:var(--muted); margin:0 0 .85em; letter-spacing:normal }
 .question-reader > :first-child { margin-top:0 }
 @media(max-width:680px) {
   .question-reader { line-height:1.55 }
-  .question-reader .answer-lead { font-size:1.1em }
 }

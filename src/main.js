@@ -40,7 +40,6 @@ import {
 import { getQuestionNavigation } from './question-navigation.js';
 import { QuestionStatusFilter } from './question-query.js';
 import '@fontsource-variable/manrope';
-import '@fontsource/prata';
 import './styles.css';
 import './styles/tokens.css';
 import './styles/shell.css';
@@ -200,7 +199,7 @@ function createAccountMenu(account, { sessionChecking = false } = {}) {
     trigger.classList.add('is-authenticated');
     trigger.title = `Account: ${account.email}`;
     avatar.textContent = initial;
-    label.hidden = true;
+    label.textContent = 'Мій профіль';
 
     identity.className = 'account-popover-identity';
     menuAvatar.className = 'account-avatar account-menu-avatar';
@@ -305,14 +304,20 @@ function createShell({ account = null, sessionChecking = false } = {}) {
     const library = document.createElement('aside');
     library.className = 'library-pane';
     library.id = 'library';
-    library.append(listPane);
-    workspace.append(toolbar, library, questionInspector.element);
-    layout = createWorkspaceLayout(workspace);
+    library.append(toolbar, listPane, accountMenu.menu);
+    const placeholder = document.createElement('p');
+    placeholder.className = 'reader-placeholder';
+    placeholder.textContent = 'Вибери питання зі списку';
+    workspace.append(library, questionInspector.element, placeholder);
+    layout = createWorkspaceLayout(workspace, () => {
+      if (questionsList && !location.hash.startsWith('#question/')) syncRoute();
+    });
     main.append(workspace);
     shell.classList.add('authenticated');
     shell.append(main);
     app.replaceChildren(shell);
     disposeAccountMenu = () => {
+      layout.dispose();
       questionsList?.dispose();
       accountMenu.dispose();
     };
@@ -383,19 +388,23 @@ function visibleQuestions() {
   return selectQuestions(questions, listQuery);
 }
 
-function showQuestion(question, fromHistory = false) {
+function showQuestion(question, { fromHistory = false, reveal = true } = {}) {
   if (!fromHistory) {
     const url = '#question/' + question.id;
-    if (selectedQuestionId) history.replaceState(history.state, '', url);
+    if (location.hash.startsWith("#question/")) history.replaceState(history.state, '', url);
     else history.pushState({ fromLibrary: true }, '', url);
   }
   selectedQuestionId = question.id;
   layout.select(question.id);
-  questionsList.setSelected(question.id);
+  questionsList.setSelected(question.id, reveal);
   questionInspector.open(question, listQuery.status === QuestionStatusFilter.DRAFT_READY, !fromHistory);
 }
 
 function openSearch() {
+  if (!layout.split && selectedQuestionId) {
+    history.replaceState(null, '', location.pathname + location.search);
+    syncRoute();
+  }
   questionsList.focusSearch();
 }
 
@@ -407,11 +416,29 @@ function returnToLibrary() {
   }
 }
 
+// Preview does not create a history entry or open the mobile reader.
+function previewFirst() {
+  const first = visibleQuestions()[0];
+  selectedQuestionId = first?.id ?? null;
+  layout.select(null);
+  questionsList.setSelected(selectedQuestionId);
+  if (first) questionInspector.open(first, listQuery.status === QuestionStatusFilter.DRAFT_READY, false);
+  else questionInspector.close();
+}
+
 function syncRoute() {
   if (!questionsList) return;
   const target = initialSelection(questions, location.hash);
-  if (target) return showQuestion(target, true);
+  if (target) return showQuestion(target, { fromHistory: true });
   const oldId = selectedQuestionId;
+  if (layout.split) {
+    if (oldId && !questionsList.search.contains(document.activeElement)) {
+      layout.select(null);
+      questionsList.restoreFocus(oldId);
+      if (visibleQuestions().some(row => row.id === oldId)) return;
+    }
+    return previewFirst();
+  }
   selectedQuestionId = null;
   questionInspector.close();
   layout.select(null);
@@ -423,7 +450,7 @@ function syncRoute() {
 
 window.addEventListener('popstate', syncRoute);
 window.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && selectedQuestionId && !event.defaultPrevented &&
+  if (event.key === 'Escape' && location.hash.startsWith('#question/') && !event.defaultPrevented &&
       !document.querySelector('dialog[open], [aria-expanded="true"][aria-haspopup="menu"]')) {
     returnToLibrary();
   }
@@ -440,13 +467,13 @@ function renderQuestions() {
           ...patch,
         });
         renderQuestions();
+        if (layout.split && !visibleQuestions().some(row => row.id === selectedQuestionId)) {
+          history.replaceState(null, '', location.pathname + location.search);
+          previewFirst();
+        }
       },
-      onSelect(question, button) {
-        layout.enter(button, () => showQuestion(question));
-      },
-      onSearch: () => { if (selectedQuestionId) returnToLibrary(); },
+      onSelect: question => showQuestion(question, { reveal: false }),
     });
-    app.querySelector('.app-toolbar-actions').prepend(questionsList.search);
     questionsMain.replaceChildren(questionsList.element);
   }
 

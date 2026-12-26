@@ -3,9 +3,7 @@ import { hasAnchor } from './anchors.js';
 import { createContextMenu } from './context-menu.js';
 import {
   createAnchorIcon,
-  createEditIcon,
-  createCheckIcon,
-  createAlertIcon,
+  createClipIcon,
   createMoreIcon,
 } from './icons.js';
 import {
@@ -31,35 +29,27 @@ export function createQuestionInspector({
   element.innerHTML = `
     <section class="reader-toolbar">
       <button class="library-back"></button>
-      <div class="reading-heading">
-        <h1 id="question-heading" tabindex="-1"></h1>
-        <button class="heading-toggle" aria-controls="question-heading" aria-expanded="false" hidden>Показати повністю</button>
-      </div>
+      <p class="reading-meta"></p>
       <div class="reader-actions">
         <button class="reader-anchor"></button>
-        <button class="reader-edit" aria-label="Редагувати питання"></button>
+        <button class="reader-size" aria-label="Larger text" title="Збільшений текст">Aa</button>
         <div class="question-inspector-menu-container">
           <button aria-label="Question actions" aria-haspopup="menu" aria-expanded="false"></button>
           <div class="question-inspector-menu" role="menu" hidden>
-            <button class="question-inspector-menu-item" role="menuitem">Редагувати питання</button>
-            <button class="reader-size" role="menuitemcheckbox" aria-label="Larger text">Збільшений текст</button>
+            <button class="reader-edit" role="menuitem">Редагувати питання</button>
             <button class="menu-prev" role="menuitem">Попереднє питання</button>
             <button class="menu-next" role="menuitem">Наступне питання</button>
           </div>
         </div>
       </div>
-      <nav aria-label="Questions">
-        <button aria-label="Previous question">←</button>
-        <span aria-live="polite"></span>
-        <button aria-label="Next question">→</button>
-      </nav>
     </section>
     <div class="reading-scroll">
       <div class="reading-column">
-        <div class="reading-header">
-          <p class="reading-meta"></p>
-          <button class="context-toggle" aria-expanded="false" aria-controls="reading-context"></button>
+        <div class="reading-heading">
+          <h1 id="question-heading" tabindex="-1"></h1>
+          <button class="heading-toggle" aria-controls="question-heading" aria-expanded="false" hidden>Показати повністю</button>
         </div>
+        <button class="context-toggle" aria-expanded="false" aria-controls="reading-context"></button>
         <div class="research-state"><h2></h2><p></p></div>
         <p class="snapshot-warning" role="status" hidden>Чернетка відповідає на попередню версію питання. Саме її буде збережено в Notes.</p>
         <section id="reading-context" hidden><p role="status"></p><p class="original-question" hidden></p></section>
@@ -79,9 +69,8 @@ export function createQuestionInspector({
   const title = find('h1');
   const scroll = find('.reading-scroll');
   const back = find('.library-back');
-  const previous = find('nav button');
-  const next = find('nav button:last-child');
-  find('.research-state').prepend(createAlertIcon());
+  const previous = find('.menu-prev');
+  const next = find('.menu-next');
   const expand = find('.heading-toggle');
   function setExpanded(value) {
     title.classList.toggle('is-expanded', value);
@@ -94,7 +83,7 @@ export function createQuestionInspector({
   expand.onclick = () => {
     const collapsing = title.classList.contains('is-expanded');
     setExpanded(!collapsing);
-    if (collapsing) find('.reading-heading').scrollTop = 0;
+    if (collapsing) scroll.scrollTop = 0;
   };
   if (typeof ResizeObserver !== 'undefined') {
     const observer = new ResizeObserver(() => {
@@ -116,12 +105,10 @@ export function createQuestionInspector({
     toggle.setAttribute('aria-expanded', String(open));
   }
   function showCount(count) {
-    toggle.textContent = count ? 'Контекст · ' + count : 'Контекст';
+    toggle.replaceChildren(createClipIcon(), count ? 'Контекст · ' + count : 'Контекст');
   }
   const edit = find('[role=menuitem]');
   const trigger = find('[aria-haspopup]');
-  const quickEdit = find('.reader-edit');
-  quickEdit.append(createEditIcon());
   const art = find('.answer-art');
   art.onerror = () => { art.hidden = true; };
   trigger.append(createMoreIcon());
@@ -171,12 +158,8 @@ export function createQuestionInspector({
 
   function renderControls() {
     const nav = getNavigation(current.id);
-    find('nav').hidden = nav.index < 0;
-    find('nav span').textContent = String(nav.index + 1).padStart(2, '0') + ' / ' + String(nav.total).padStart(2, '0');
     previous.disabled = !nav.previous || busy;
     next.disabled = !nav.next || busy;
-    find('.menu-prev').disabled = previous.disabled;
-    find('.menu-next').disabled = next.disabled;
     const review = presentation.state === DETAIL_STATE.REVIEW_DRAFT;
     const pending = [DETAIL_STATE.QUEUED, DETAIL_STATE.IN_PROGRESS].includes(presentation.state);
     nextDraft.hidden = !nav.next || !(review || pending);
@@ -186,7 +169,7 @@ export function createQuestionInspector({
     primary.hidden = !presentation.primaryAction;
     primary.textContent = presentation.primaryAction?.label || '';
     find('.reader-dock').hidden = nextDraft.hidden && primary.hidden;
-    primary.disabled = anchor.disabled = quickEdit.disabled = edit.disabled = busy;
+    primary.disabled = anchor.disabled = edit.disabled = busy;
     context.element.inert = busy;
     const anchored = hasAnchor(current);
     anchor.setAttribute('aria-pressed', String(anchored));
@@ -203,6 +186,7 @@ export function createQuestionInspector({
   function open(question, isDraftList = false, focus = true) {
     rememberContext();
     revision++;
+    menu.close();
     current = question;
     presentation = getQuestionDetailPresentation(question);
     const { state, contextMode, draft, answer } = presentation;
@@ -240,14 +224,12 @@ export function createQuestionInspector({
     }
     setExpanded(false);
     element.scrollTop = 0;
-    find('.reading-heading').scrollTop = 0;
     const meta = find('.reading-meta');
-    find('.reading-header').hidden = !isDraft && !body;
     const minutes = readingMinutes(body);
     const label = isDraft ? 'Чернетка ШІ'
-      : presentation.answerNoteId ? 'Збережено в Notes' : 'Відповідь збережено';
-    meta.replaceChildren(isDraft ? createEditIcon() : createCheckIcon(),
-      minutes ? label + ' · ' + minutes + ' хв' : label);
+      : presentation.answerNoteId ? 'Збережено в Notes'
+      : body ? 'Відповідь' : presentation.sectionLabel;
+    meta.textContent = minutes ? label + ' · ' + minutes + ' хв' : label;
     find('.research-state').hidden = !presentation.title || Boolean(body);
     find('.research-state h2').textContent = presentation.title || '';
     find('.research-state p').textContent = ready ? '' : presentation.description || '';
@@ -292,16 +274,14 @@ export function createQuestionInspector({
   };
 
   back.onclick = onClose;
-  previous.onclick = () => onNavigate(getNavigation(current.id).previous);
-  nextDraft.onclick = next.onclick = () => onNavigate(getNavigation(current.id).next);
-  find('.menu-prev').onclick = () => { menu.close(); previous.click(); };
-  find('.menu-next').onclick = () => { menu.close(); next.click(); };
-  size.setAttribute('aria-checked', 'false');
+  previous.onclick = () => { menu.close(); onNavigate(getNavigation(current.id).previous); };
+  nextDraft.onclick = next.onclick = () => { menu.close(); onNavigate(getNavigation(current.id).next); };
+  size.setAttribute('aria-pressed', 'false');
   size.onclick = () => {
     menu.close();
-    size.setAttribute('aria-checked', String(element.classList.toggle('large-type')));
+    size.setAttribute('aria-pressed', String(element.classList.toggle('large-type')));
   };
-  quickEdit.onclick = edit.onclick = () => {
+  edit.onclick = () => {
     menu.close();
     onEdit(current);
   };
@@ -347,14 +327,12 @@ export function createQuestionInspector({
     if (updated && !busy) {
       const pageTop = element.scrollTop;
       const top = scroll.scrollTop;
-      const questionTop = find('.reading-heading').scrollTop;
       const focused = document.activeElement;
       const expanded = title.classList.contains('is-expanded');
       open(updated, draftList);
       if (expanded) setExpanded(true);
       element.scrollTop = pageTop;
       scroll.scrollTop = top;
-      find('.reading-heading').scrollTop = questionTop;
       if (focused?.isConnected && focused !== document.body) focused.focus({preventScroll: true});
     } else renderControls();
   }

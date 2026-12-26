@@ -80,7 +80,7 @@ function createQuestionRowView({ onSelect } = {}) {
   button.className = 'question-row';
   button.type = 'button';
   button.addEventListener('click', () => {
-    if (currentQuestion) onSelect?.(currentQuestion, button);
+    if (currentQuestion) onSelect?.(currentQuestion);
   });
 
   content.className = 'question-content';
@@ -96,10 +96,8 @@ function createQuestionRowView({ onSelect } = {}) {
   anchor.setAttribute('aria-label', 'Закріплені');
   anchor.append(createAnchorIcon());
 
-  const number = document.createElement('span');
-  number.className = 'question-index';
   content.append(text);
-  button.append(number, content, anchor, stateIcon, workflow);
+  button.append(content, anchor, stateIcon, workflow);
   article.append(button);
 
   function select(isSelected) {
@@ -109,8 +107,7 @@ function createQuestionRowView({ onSelect } = {}) {
   }
 
   let previousFilter;
-  function render(question, { filter, selectedQuestionId = null, index } = {}) {
-    number.textContent = String(index + 1).padStart(2, "0");
+  function render(question, { filter, selectedQuestionId = null } = {}) {
     select(isQuestionSelected(question, selectedQuestionId));
     if (currentQuestion === question && filter === previousFilter) return;
     currentQuestion = question;
@@ -178,7 +175,7 @@ function createFilterMenuItem({ label, group, value, onChoose } = {}) {
   return item;
 }
 
-export function createQuestionsList({ onQueryChange, onSelect, onSearch } = {}) {
+export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   const element = document.createElement('section');
   const toolbar = document.createElement('div');
   const search = document.createElement('div');
@@ -201,7 +198,7 @@ export function createQuestionsList({ onQueryChange, onSelect, onSearch } = {}) 
   search.className = 'question-search';
   searchInput.className = 'question-search-input';
   searchInput.type = 'search';
-  searchInput.placeholder = 'Пошук';
+  searchInput.placeholder = 'Пошук питань';
   searchInput.autocomplete = 'off';
   searchInput.setAttribute('aria-label', 'Search questions');
   clearButton.className = 'question-search-clear';
@@ -237,22 +234,15 @@ export function createQuestionsList({ onQueryChange, onSelect, onSearch } = {}) 
   emptyState.className = 'empty-state';
   emptyState.hidden = true;
   list.className = 'questions-list';
-  list.addEventListener('scroll', () => {
-    toolbar.classList.toggle('is-scrolled', list.scrollTop > 48);
-  }, { passive: true });
-  list.hidden = true;
   const searchButton = document.createElement('button');
   searchButton.type = 'button';
   searchButton.setAttribute('aria-label', 'Search questions');
   searchButton.append(createSearchIcon());
-  const hint = document.createElement('kbd');
-  hint.textContent = navigator.platform.includes('Mac') ? '⌘K' : 'Ctrl K';
   function focusSearch() {
     searchInput.focus();
   }
   searchButton.onclick = focusSearch;
-  searchInput.onfocus = onSearch ?? null;
-  search.append(searchButton, searchInput, hint, clearButton);
+  search.append(searchButton, searchInput, clearButton);
   filterTrigger.append(createFilterIcon());
   const tabBar = document.createElement('nav');
   tabBar.className = 'library-tabs';
@@ -275,21 +265,9 @@ export function createQuestionsList({ onQueryChange, onSelect, onSearch } = {}) 
   failed.onclick = () => requestQueryChange({ status: QuestionStatusFilter.FAILED });
   const attentionText = document.createElement('span');
   failed.append(createAlertIcon(), attentionText);
-  const utilities = document.createElement('div');
-  utilities.className = 'library-utilities';
-  utilities.append(failed, filterContainer, anchored);
-  listControls.append(tabBar, utilities);
-  const heading = document.createElement('h2');
-  const count = document.createElement('span');
-  heading.className = 'library-heading';
-  heading.textContent = 'Питання';
-  count.className = 'library-total';
-  heading.append(count);
   resultSummary.classList.add('sr-only');
-  const hero = document.createElement('div');
-  hero.className = 'library-hero';
-  hero.append(heading);
-  toolbar.append(hero, listControls, resultSummary);
+  listControls.append(search, anchored, filterContainer);
+  toolbar.append(listControls, tabBar, failed, resultSummary);
 
   results.append(emptyState, list);
   element.append(toolbar, results);
@@ -339,7 +317,7 @@ export function createQuestionsList({ onQueryChange, onSelect, onSearch } = {}) 
         rowViews.set(question.id, rowView);
       }
 
-      rowView.render(question, { selectedQuestionId, filter, index });
+      rowView.render(question, { selectedQuestionId, filter });
 
       const currentRow = list.children[index];
       if (currentRow !== rowView.element) {
@@ -360,13 +338,13 @@ export function createQuestionsList({ onQueryChange, onSelect, onSearch } = {}) 
     filterTrigger.title = summary || 'Filter questions';
     anchored.setAttribute('aria-pressed', String(query.scope === QuestionScope.ANCHORED));
     for (const { button, value, name } of buttons) {
-      button.textContent = name;
+      button.textContent = value === QuestionStatusFilter.DRAFT_READY ? name + ' ' + counts.status[value] : name;
       button.title = name + ' · ' + counts.status[value];
       button.setAttribute('aria-pressed', String(value === query.status));
     }
     failed.hidden = !shouldShowAttention(query, counts);
     attentionText.textContent = 'Потрібна увага · ' + counts.status.failed;
-    filterTrigger.classList.toggle('has-active-filter', Boolean(summary));
+    filterTrigger.classList.toggle('has-active-filter', !tabs.some(([value]) => value === query.status));
     filterTrigger.setAttribute(
       'aria-label',
       summary ? `Filter questions: ${summary}` : 'Filter questions',
@@ -399,10 +377,7 @@ export function createQuestionsList({ onQueryChange, onSelect, onSearch } = {}) 
 
     activeId = selectedQuestionId;
     list.dataset.view = query.status;
-    const n = questions.length;
-    count.textContent = n.toLocaleString('uk');
     clearButton.hidden = !query.text;
-    hint.hidden = Boolean(query.text);
     renderFilterMenu(query, counts);
     resultSummary.textContent = formatResultCount(questions.length, query);
 

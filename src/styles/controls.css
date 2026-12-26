@@ -1,39 +1,29 @@
 .question-search {
   display: flex;
   align-items: center;
-  width: auto;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  flex:1; min-width:0;
+  background:var(--paper); box-shadow:var(--shadow);
+  border-radius:999px; padding-inline:6px;
   color: var(--muted);
   position: relative;
 }
 .question-search-input {
   padding: 0;
-  height: 40px;
+  height: clamp(44px,3.2vw,56px);
   min-width: 0;
   flex: 1;
   background: none;
   color: var(--ink);
   border: none;
-  font: 16px var(--ui);
+  font: 550 clamp(16px,1.38vw,22px) var(--ui);
   outline: none;
 }
 .question-search:focus-within { outline: 2px solid var(--accent) }
-.question-search button { display: grid; place-items: center; width: 44px; height: 42px }
-.question-search kbd { font: 13px var(--ui); margin-right: 10px }
+.question-search button { display: grid; place-items: center; width: 48px; height: 44px }
 .question-search .question-search-clear { width: auto; padding: 0 10px; font-size: 15px }
 .question-search-input::-webkit-search-cancel-button { appearance: none }
 :is(input, textarea)::placeholder { color: var(--muted); opacity: .9 }
 input, textarea { caret-color: var(--accent) }
-@media screen {
-  .question-search { flex: 1; min-width: 0; width: min(38vw,460px) }
-  .question-search button { height: 44px; color: var(--accent) }
-  .question-search svg { width: 27px; height: 27px }
-  .question-search:not(:focus-within):has(input:placeholder-shown) { border: 0; width: 44px; flex: none }
-  .question-search:not(:focus-within):has(input:placeholder-shown) input { position: absolute; width: 1px; opacity: 0 }
-  .question-search kbd { display: none }
-  .app-toolbar-actions:has(.question-search) { justify-content: flex-end; margin-left:auto }
-}
 /* Prevent iOS Safari from zooming the page when a text control gets focus. */
 @media (max-width: 900px), (pointer: coarse) {
   body :is(input,textarea,select) { font-size: max(16px, var(--field-size,16px)) !important }
@@ -54,7 +44,7 @@ input, textarea { caret-color: var(--accent) }
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 16px;
-  box-shadow: 0 12px 36px rgb(46 17 30 / 12%);
+  box-shadow: 0 12px 36px rgb(24 37 60 / 12%);
 }
 [role=menu] button {
   min-height: 44px;
@@ -70,13 +60,5 @@ input, textarea { caret-color: var(--accent) }
 @media (max-height: 560px) {
   .question-filter-menu { max-height: calc(100dvh - 210px) }
 }
-@media (min-width:681px) { .menu-prev, .menu-next { display:none } }
-@media (max-width:999px) {
-  .app-toolbar:has(.question-search:focus-within, .question-search input:not(:placeholder-shown)) .app-toolbar-leading { display:none }
-  .app-toolbar:has(.question-search:focus-within, .question-search input:not(:placeholder-shown)) .new-question-button {display:none}
-  .question-search-input { width:0 }
-  .question-filter-trigger svg {display:none}
-  .question-filter-trigger::before { content:""; display:block; margin:auto; width:24px; height:24px; background:currentColor; mask:url("../assets/filter.svg") center/contain no-repeat }
-}
-.reader-size[aria-checked=true]::after { content:' ✓' }
-@media(max-width:999px) { .app-toolbar-actions:has(.question-search) { flex:1 } }
+
+.question-search button { color:var(--ink) }
