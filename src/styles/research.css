@@ -36,7 +36,7 @@
   width:100%; min-width:0; resize:none; field-sizing:content;
   min-height:min(132px,22dvh); max-height:32dvh;
 }
-.research-context-note:focus-visible, .question-editor-textarea:focus-visible {
+.research-context-note:focus-visible {
   outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%, transparent);
 }
 .research-context-thoughts-header { display:flex; align-items:center; justify-content:space-between; margin-top:3vh; flex-wrap:wrap }

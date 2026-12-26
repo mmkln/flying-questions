@@ -9,20 +9,28 @@ dialog {
   box-shadow: 0 24px 70px rgb(22 43 90 / 18%);
 }
 body:has(.thought-picker-dialog[open]) .reader-footer { opacity:.45 }
-dialog::backdrop { background: rgb(22 43 90 / 32%) }
+dialog::backdrop { background: rgb(5 12 28 / 36%); backdrop-filter:blur(7px) }
 dialog button { min-height: 44px }
-.question-editor-form { display: grid; padding: 28px; gap: 18px }
+.question-editor-form { display: grid; padding:clamp(16px,3vw,30px); gap:16px; grid-template-columns:minmax(0,1fr) }
 .question-editor-header { display:flex; align-items:center; gap:8px }
+.question-editor-header h2 { font:750 clamp(20px,2vw,26px) var(--ui); letter-spacing:-.03em }
+.question-editor-icon { display:grid; place-items:center; background:var(--wash); border-radius:50%; width:36px; height:36px }
 .question-editor-icon svg { width: 26px; height: 26px; color: var(--accent) }
 .question-editor-textarea {
   width: 100%;
-  border: 1px solid var(--line);
-  border-radius:16px; padding:16px;
-  resize: vertical;
-  min-height: min(240px, 35dvh);
-  max-height: 54dvh;
-  background: var(--wash);
-  font: 18px/1.5 var(--ui);
+  border:0; border-bottom:1px solid var(--line); padding:10px 0 20px;
+  resize:none; outline:none; background:transparent;
+  min-height:min(164px,30dvh); max-height:48dvh;
+  field-sizing:content; scrollbar-width:thin;
+  --field-size:18px;
+  font:500 20px/1.5 var(--ui); letter-spacing:-.015em;
+}
+.question-editor-textarea:focus { border-color:var(--accent) }
+.question-editor-actions button { font-weight:650 }
+.question-editor-secondary:hover { background:var(--wash) }
+.question-editor-primary:hover,.thought-picker-done:hover { filter:brightness(1.13) }
+.question-editor-primary {
+  box-shadow:0 4px 12px rgb(13 49 239 / 18%);
 }
 .question-editor-footer, .question-editor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
 .question-editor-actions { margin-left: auto }
@@ -30,7 +38,7 @@ dialog button { min-height: 44px }
 .question-editor-status { color: var(--attention) }
 .question-editor-actions button { padding: 0 20px; border-radius: 999px }
 .question-editor-primary { background: var(--solid); color: white }
-.question-editor-secondary { color: var(--accent) }
+.question-editor-secondary { color: var(--muted) }
 .thought-picker-dialog { width:min(48.5vw,780px); min-width:min(580px,94vw); border:none }
 @media(min-width:1000px) {
   .thought-picker-dialog { left:calc(var(--sidebar-width) - 5vw); margin:auto; top:clamp(0px,100dvh - 780px,15dvh) }
@@ -59,7 +67,7 @@ dialog button { min-height: 44px }
 .thought-search-box svg { width: 20px }
 .thought-picker-search { flex: 1; min-width: 0; min-height:var(--control-height); font-size:clamp(16px,1.3vw,22px); color: var(--ink); background: transparent; outline: none; border: 0 }
 .thought-picker-scope { font: 700 clamp(16px,1.36vw,22px) var(--ui); gap: 12px; margin-top: 0 }
-.thought-picker-item + .thought-picker-item { margin-top:10px }
+.thought-picker-item + .thought-picker-item { margin-top:4px }
 .thought-picker-empty { overflow-wrap:anywhere }
 .thought-picker-list { overflow: auto; overscroll-behavior: contain; list-style: none; padding: 0; margin: 0; min-height: 0; max-height: 50dvh }
 .thought-picker-option {
@@ -71,10 +79,10 @@ dialog button { min-height: 44px }
   text-align: left;
   padding: 13px 20px;
   border-radius:16px;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   outline-offset: -2px;
 }
-.thought-picker-option:focus-visible { background: var(--wash) }
+.thought-picker-option.is-selected { background:color-mix(in srgb,var(--accent) 10%,var(--panel)) }
 @media (hover:hover) { .thought-picker-option:hover { background: var(--wash) } }
 .thought-picker-check { width: clamp(24px,2.15vw,34px); aspect-ratio:1; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--muted) }
 .thought-picker-check svg { width: 18px }

@@ -28,14 +28,14 @@ input, textarea { caret-color: var(--accent) }
 @media (max-width: 900px), (pointer: coarse) {
   body :is(input,textarea,select) { font-size: max(16px, var(--field-size,16px)) !important }
 }
-.question-inspector-menu-container, .question-filter-menu-container { position: relative }
-.account-popover, .question-inspector-menu, .question-filter-menu {
+.question-filter-menu-container { position: relative }
+.account-popover, .question-filter-menu {
   position: absolute;
   z-index: 5;
   top: calc(100% + 6px);
   right: 0;
   display: grid;
-  padding: 7px;
+  padding: 8px;
   min-width: 190px;
   max-height: min(390px, 55dvh);
   overflow: auto;
@@ -43,22 +43,30 @@ input, textarea { caret-color: var(--accent) }
   color: var(--ink);
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 0 12px 36px rgb(24 37 60 / 12%);
+  border-radius: 22px;
+  box-shadow: 0 16px 48px rgb(5 13 32 / 18%), 0 2px 6px rgb(5 13 32 / 7%);
+  scrollbar-width:thin;
 }
 [role=menu] button {
   min-height: 44px;
-  font: 15px var(--ui);
+  font: 560 15px var(--ui);
   text-align: left;
   border-radius: 10px;
   padding-inline: 12px;
 }
 [role=menu] button:is(:hover,:focus-visible,.is-active) { color: var(--accent); background: var(--wash) }
-.question-filter-menu { min-width: 235px; max-height: min(414px, 100dvh - 220px) }
+.question-filter-menu { min-width: min(268px, 100vw - 28px); max-height: min(414px, 100dvh - 220px) }
 .question-filter-menu-label { color: var(--muted); margin: 6px 12px; font-size: 13px }
-.question-filter-menu-item::after { content: attr(data-count); float: right; color: var(--muted) }
+.question-filter-menu-item::after { content: attr(data-count); float: right; color: inherit; opacity:.8; font-variant-numeric:tabular-nums }
 @media (max-height: 560px) {
   .question-filter-menu { max-height: calc(100dvh - 210px) }
 }
 
 .question-search button { color:var(--ink) }
+.question-filter-trigger { position:relative }
+.question-filter-trigger.has-attention::after {
+  content:""; position:absolute; top:5px; right:5px;
+  width:7px; height:7px; border-radius:50%; background:var(--signal);
+}
+.question-filter-menu-item[data-value=failed]:not([data-count="0"])::after { color:var(--attention); opacity:1 }
+[role=menu] button.is-active { font-weight:750; background:color-mix(in srgb,var(--accent) 11%,var(--panel)) }

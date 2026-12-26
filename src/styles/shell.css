@@ -50,19 +50,22 @@
   background: var(--solid);
   color: white;
 }
-.account-popover { width: min(280px, 90vw) }
+.account-popover { width: min(320px, 100vw - 32px) }
 .account-popover-identity { display: flex; gap: 10px; align-items: center; padding: 10px; min-width: 0 }
 .account-popover-copy { display: grid; min-width: 0; font-size: 14px }
 .account-popover-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .account-popover-copy small { color: var(--muted) }
 .account-menu-avatar { flex-shrink: 0; margin: 0 }
-.account-menu-divider { height: 1px; margin: 4px; background: var(--line) }
-.account-destructive { color: var(--attention) }
+.account-menu-divider { height: 1px; margin: 5px 10px; background: var(--line) }
+.account-popover button { display:flex; align-items:center; gap:12px; color:var(--ink) }
+.account-popover button svg { flex:none; width:19px; height:19px; color:var(--muted) }
+.account-popover button:hover svg { color:inherit }
+.account-popover .account-destructive:hover { color:var(--attention) }
 .theme-icon { display: none }
 .theme-button[data-mode="system"] .theme-icon-system,
 .theme-button[data-mode="light"] .theme-icon-light,
 .theme-button[data-mode="dark"] .theme-icon-dark { display: inline-block }
-.account-popover .theme-button::after { content: attr(title); margin-left: 8px }
+.account-popover .theme-button::after { content: attr(title); margin-left: 0 }
 
 .authenticated { display:block; background:radial-gradient(ellipse at 18% 55%,var(--canvas-deep),var(--canvas)) }
 .questions-workspace {

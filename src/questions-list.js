@@ -1,7 +1,7 @@
 import { questionTitle, readingMinutes } from './question-content.js';
 import { hasAnchor } from './anchors.js';
 import { createContextMenu } from './context-menu.js';
-import { createAnchorIcon, createSearchIcon, createFilterIcon, createStateIcon, createAlertIcon } from './icons.js';
+import { createAnchorIcon, createSearchIcon, createFilterIcon, createStateIcon } from './icons.js';
 import {
   getQuestionStatusFilterLabel,
   QuestionScope,
@@ -261,14 +261,10 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   anchored.onclick = () => requestQueryChange({
     scope: anchored.getAttribute('aria-pressed') === 'true' ? QuestionScope.ALL : QuestionScope.ANCHORED,
   });
-  const failed = document.createElement('button');
-  failed.className = 'library-failed';
-  failed.onclick = () => requestQueryChange({ status: QuestionStatusFilter.FAILED });
-  const attentionText = document.createElement('span');
-  failed.append(createAlertIcon(), attentionText);
+
   resultSummary.classList.add('sr-only');
   listControls.append(search, anchored, filterContainer);
-  toolbar.append(listControls, tabBar, failed, resultSummary);
+  toolbar.append(listControls, tabBar, resultSummary);
 
   results.append(emptyState, list);
   element.append(toolbar, results);
@@ -336,20 +332,18 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
 
   function renderFilterMenu(query, counts) {
     const summary = getActiveFilterSummary(query);
-    filterTrigger.title = summary || 'Filter questions';
+    const attention = shouldShowAttention(query, counts) ? 'Потрібна увага · ' + counts.status.failed : '';
+    filterTrigger.classList.toggle('has-attention', Boolean(attention));
+    filterTrigger.title = ['Фільтри', summary, attention].filter(Boolean).join(' · ');
+    filterTrigger.setAttribute('aria-label', filterTrigger.title);
     anchored.setAttribute('aria-pressed', String(query.scope === QuestionScope.ANCHORED));
     for (const { button, value, name } of buttons) {
       button.textContent = value === QuestionStatusFilter.DRAFT_READY ? name + ' ' + counts.status[value] : name;
       button.title = name + ' · ' + counts.status[value];
       button.setAttribute('aria-pressed', String(value === query.status));
     }
-    failed.hidden = !shouldShowAttention(query, counts);
-    attentionText.textContent = 'Потрібна увага · ' + counts.status.failed;
     filterTrigger.classList.toggle('has-active-filter', !tabs.some(([value]) => value === query.status));
-    filterTrigger.setAttribute(
-      'aria-label',
-      summary ? `Filter questions: ${summary}` : 'Filter questions',
-    );
+
 
     filterItems.forEach((item) => {
       const value = item.dataset.value;

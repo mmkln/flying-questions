@@ -46,15 +46,16 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await tab('У роботі');
     await expect(row).toHaveCount(3);
     await capture(page,info,'library');
-    await page.locator('.library-failed').click();
+    await page.locator('.question-filter-trigger.has-attention').click();
+    await page.locator('.question-filter-menu-item[data-value="failed"]').click();
     await row.last().click();
     const toggle = page.locator('.heading-toggle');
     if (width < 1000) {
       await toggle.click();
       await expect(toggle).toHaveAttribute('aria-expanded','true');
     } else await expect(page.locator('.reading-heading')).toBeVisible();
-    await page.getByLabel('Question actions').click();
-    await page.locator('.menu-prev').click();
+    await back();
+    await row.first().click();
     await expect(toggle).toBeHidden();
     await expect(page.locator('.research-context-note')).toHaveValue('Додай приклад вправ.');
     await capture(page,info,'failed');
@@ -67,7 +68,7 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await expect(page.locator('.research-context-thought')).toHaveCount(2);
     await back();
     await tab('Чернетки');
-    await expect(page.locator('.library-failed')).toBeHidden();
+    await expect(page.locator('.question-filter-trigger')).not.toHaveClass(/has-attention/);
     await capture(page,info,'drafts');
     await row.first().click();
     await capture(page,info,'reader');

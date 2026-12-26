@@ -45,12 +45,11 @@ export function createEditIcon() {
   ]);
 }
 
-export function createMoreIcon() {
-  return createOutlineIcon([
-    ['circle', { cx: '5', cy: '12', r: '1.25', fill: 'currentColor', stroke: 'none' }],
-    ['circle', { cx: '12', cy: '12', r: '1.25', fill: 'currentColor', stroke: 'none' }],
-    ['circle', { cx: '19', cy: '12', r: '1.25', fill: 'currentColor', stroke: 'none' }],
-  ]);
+export function createSwitchIcon() {
+  return createOutlineIcon([['path', {d:'M3 7h17l-4-4M21 17H4l4 4'}]]);
+}
+export function createLogoutIcon() {
+  return createOutlineIcon([['path', {d:'M10 4H4v16h6M10 12h11m-5-5 5 5-5 5'}]]);
 }
 export function createSearchIcon() {
   return createOutlineIcon([['circle', {cx:10,cy:10,r:7}],['path',{d:'m15 15 6 6'}]]);

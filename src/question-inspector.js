@@ -1,12 +1,11 @@
 import { getQuestionDensity, readingMinutes } from './question-content.js';
 import { hasAnchor } from './anchors.js';
-import { createContextMenu } from './context-menu.js';
 import {
   createAnchorIcon,
   createClipIcon,
   createCheckIcon,
   createChevronIcon,
-  createMoreIcon,
+  createEditIcon,
 } from './icons.js';
 import {
   DETAIL_CONTEXT_MODE,
@@ -36,14 +35,7 @@ export function createQuestionInspector({
       <div class="reader-actions">
         <button class="reader-anchor"></button>
         <button class="reader-size" aria-label="Larger text" title="Збільшений текст">Aa</button>
-        <div class="question-inspector-menu-container">
-          <button aria-label="Question actions" aria-haspopup="menu" aria-expanded="false"></button>
-          <div class="question-inspector-menu" role="menu" hidden>
-            <button class="reader-edit" role="menuitem">Редагувати питання</button>
-            <button class="menu-prev" role="menuitem">Попереднє питання</button>
-            <button class="menu-next" role="menuitem">Наступне питання</button>
-          </div>
-        </div>
+        <button class="reader-edit" aria-label="Редагувати питання" title="Редагувати питання"></button>
       </div>
     </section>
     <div class="reading-scroll">
@@ -79,8 +71,6 @@ export function createQuestionInspector({
   const title = find('h1');
   const scroll = find('.reading-scroll');
   const back = find('.library-back');
-  const previous = find('.menu-prev');
-  const next = find('.menu-next');
   const progress = find('.research-progress');
   const position = find('.reader-position');
   const previousDraft = position.querySelector('button');
@@ -121,20 +111,11 @@ export function createQuestionInspector({
   function showCount(count) {
     toggle.replaceChildren(createClipIcon(), count ? 'Контекст · ' + count : 'Контекст');
   }
-  const edit = find('[role=menuitem]');
-  const trigger = find('[aria-haspopup]');
+  const edit = find('.reader-edit');
   const art = find('.answer-art');
   art.onerror = () => { art.hidden = true; };
-  trigger.append(createMoreIcon());
+  edit.append(createEditIcon());
   anchor.append(createAnchorIcon());
-  const menu = createContextMenu({
-    container: trigger.parentElement, trigger, menu: find('[role=menu]'),
-    onOpen() {
-      const room = window.innerHeight - trigger.getBoundingClientRect().bottom;
-      trigger.parentElement.classList.toggle('above', room < find('[role=menu]').offsetHeight + 10);
-      edit.focus();
-    },
-  });
   const reader = createQuestionReader();
   const context = createResearchContextEditor({
     onAddThoughts: ({ selectedThoughts }) => picker.open({ questionId: current.id, selectedThoughts }),
@@ -164,7 +145,6 @@ export function createQuestionInspector({
   function close() {
     rememberContext();
     revision++;
-    menu.close();
     current = null;
     element.hidden = true;
     setContextOpen(false);
@@ -172,12 +152,10 @@ export function createQuestionInspector({
 
   function renderControls() {
     const nav = getNavigation(current.id);
-    previous.disabled = !nav.previous || busy;
-    next.disabled = !nav.next || busy;
     const review = presentation.state === DETAIL_STATE.REVIEW_DRAFT;
     const pending = getResearchProgress(presentation.state) !== null;
     position.hidden = !draftList || !review || nav.index < 0;
-    previousDraft.disabled = previous.disabled;
+    previousDraft.disabled = !nav.previous || busy;
     position.querySelector('span').textContent = position.hidden ? '' : (nav.index + 1) + ' з ' + nav.total;
     nextDraft.hidden = !nav.next || !(review || pending);
     nextDraft.firstElementChild.textContent = review ? 'Далі без збереження' : 'Наступне питання';
@@ -203,7 +181,6 @@ export function createQuestionInspector({
   function open(question, isDraftList = false, focus = true) {
     rememberContext();
     revision++;
-    menu.close();
     current = question;
     presentation = getQuestionDetailPresentation(question);
     const { state, contextMode, draft, answer } = presentation;
@@ -303,15 +280,13 @@ export function createQuestionInspector({
   };
 
   back.onclick = onClose;
-  previousDraft.onclick = previous.onclick = () => { menu.close(); onNavigate(getNavigation(current.id).previous); };
-  nextDraft.onclick = next.onclick = () => { menu.close(); onNavigate(getNavigation(current.id).next); };
+  previousDraft.onclick = () => onNavigate(getNavigation(current.id).previous);
+  nextDraft.onclick = () => onNavigate(getNavigation(current.id).next);
   size.setAttribute('aria-pressed', 'false');
   size.onclick = () => {
-    menu.close();
     size.setAttribute('aria-pressed', String(element.classList.toggle('large-type')));
   };
   edit.onclick = () => {
-    menu.close();
     onEdit(current);
   };
 

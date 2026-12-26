@@ -99,7 +99,6 @@ test('edit, anchor, back, forward, and independent scrolling on short desktop', 
   await expect(page.locator('.reader-size')).toBeInViewport();
   await page.locator('.reader-size').click();
   await expect(page.locator('.detail-page')).toHaveClass(/large-type/);
-  await page.getByLabel('Question actions').click();
   await page.locator('.reader-edit').click();
   await page.locator('.question-editor-textarea').fill('Нове формулювання?');
   await page.locator('.question-editor-primary').click();

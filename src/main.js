@@ -1,5 +1,5 @@
 import { createWorkspaceLayout, initialSelection } from './workspace-layout.js';
-import { createPlusIcon } from './icons.js';
+import { createPlusIcon, createSwitchIcon, createLogoutIcon } from './icons.js';
 import { createQuestionRefresh } from './question-refresh.js';
 import {
   API_URL,
@@ -216,13 +216,13 @@ function createAccountMenu(account, { sessionChecking = false } = {}) {
     firstDivider.setAttribute('role', 'separator');
     switchAccountButton.type = 'button';
     switchAccountButton.setAttribute('role', 'menuitem');
-    switchAccountButton.textContent = 'Змінити обліковий запис…';
+    switchAccountButton.append(createSwitchIcon(), 'Змінити обліковий запис…');
     secondDivider.className = 'account-menu-divider';
     secondDivider.setAttribute('role', 'separator');
     signOutButton.type = 'button';
     signOutButton.className = 'account-destructive';
     signOutButton.setAttribute('role', 'menuitem');
-    signOutButton.textContent = 'Вийти';
+    signOutButton.append(createLogoutIcon(), 'Вийти');
     themeButton.setAttribute('role', 'menuitem');
     popover.append(
       identity,
@@ -238,7 +238,7 @@ function createAccountMenu(account, { sessionChecking = false } = {}) {
       trigger,
       menu: popover,
       onOpen() {
-        switchAccountButton.focus();
+        themeButton.focus();
       },
     });
     switchAccountButton.addEventListener('click', () => {
