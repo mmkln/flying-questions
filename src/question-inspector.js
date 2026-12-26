@@ -33,15 +33,17 @@ export function createQuestionInspector({
   element.hidden = true;
   element.className = 'detail-page';
   element.innerHTML = `
-    <section class="reader-toolbar">
-      <button class="library-back button-disclosure"></button>
-      <p class="reading-meta"></p>
-      <div class="reader-actions">
-        <button class="reader-anchor icon-button"></button>
-        <button class="reader-size icon-button" aria-label="Збільшений текст" title="Збільшений текст">Aa</button>
-        <button class="reader-edit icon-button" aria-label="Редагувати питання" title="Редагувати питання"></button>
-      </div>
-    </section>
+    <div class="reader-toolbar-frame">
+      <section class="reader-toolbar">
+        <button class="library-back button-disclosure"></button>
+        <p class="reading-meta"></p>
+        <div class="reader-actions">
+          <button class="reader-anchor icon-button"></button>
+          <button class="reader-size icon-button" aria-label="Збільшений текст" title="Збільшений текст">Aa</button>
+          <button class="reader-edit icon-button" aria-label="Редагувати питання" title="Редагувати питання"></button>
+        </div>
+      </section>
+    </div>
     <div class="reading-scroll">
       <div class="reading-column">
         <div class="reading-heading">

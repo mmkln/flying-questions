@@ -86,10 +86,6 @@ function createQuestionRowView({ onSelect } = {}) {
   content.className = 'question-content';
   text.className = 'question-text';
   workflow.className = 'question-workflow-status';
-
-
-
-
   anchor.className = 'question-anchor-marker';
   anchor.hidden = true;
   anchor.title = 'Закріплені';
@@ -97,7 +93,7 @@ function createQuestionRowView({ onSelect } = {}) {
   anchor.append(createAnchorIcon());
 
   content.append(text);
-  button.append(content, anchor, stateIcon, workflow);
+  button.append(content, anchor, workflow);
   article.append(button);
 
   function select(isSelected) {
@@ -116,13 +112,17 @@ function createQuestionRowView({ onSelect } = {}) {
     article.dataset.state = question.workflow?.status || 'ready';
 
     const state = article.dataset.state;
-    stateIcon.replaceChildren(createStateIcon(state));
     const status = {
       ready: 'Без відповіді', queued: 'У черзі', in_progress: 'Досліджується',
       failed: 'Потрібна увага', draft_ready: 'Чернетка', closed: 'Збережено',
     }[state];
     const metadata = rowMetadata(question, filter, status);
+    article.dataset.metadata = metadata === status ? 'status' : 'compact';
     workflow.textContent = metadata;
+    if (metadata === status && filter !== QuestionStatusFilter.ALL) {
+      stateIcon.replaceChildren(createStateIcon(state));
+      workflow.prepend(stateIcon);
+    }
     workflow.classList.toggle('sr-only', filter === 'all' && state === 'ready');
     if (metadata !== status) {
       const description = document.createElement('span');
@@ -413,5 +413,9 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
       if (row.bottom <= bounds.top || row.top >= bounds.bottom) button.scrollIntoView({block:'nearest'});
     }
   }
-  return { element, render, restoreFocus, search, focusSearch, setSelected, dispose: filterMenuController.dispose };
+  function resetFilters() {
+    requestQueryChange({ text: '', scope: QuestionScope.ALL, status: QuestionStatusFilter.ALL });
+    restoreFocus(activeId);
+  }
+  return { element, render, restoreFocus, search, focusSearch, resetFilters, setSelected, dispose: filterMenuController.dispose };
 }

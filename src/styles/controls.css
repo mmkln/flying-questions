@@ -71,7 +71,7 @@ input, textarea { caret-color: var(--accent) }
   top: calc(100% + 6px);
   right: 0;
   display: grid;
-  padding: 8px;
+  padding: var(--menu-padding);
   min-width: 190px;
   max-height: min(390px, 55dvh);
   overflow: auto;
@@ -84,15 +84,15 @@ input, textarea { caret-color: var(--accent) }
   scrollbar-width:thin;
 }
 [role=menu] button {
-  min-height: 44px;
+  min-height: var(--hit-target);
   font: var(--weight-medium) var(--type-menu)/var(--leading-ui) var(--ui);
   text-align: left;
   border-radius: 10px;
-  padding-inline: 12px;
+  padding-inline: var(--menu-item-padding);
 }
 [role=menu] button:is(:hover,:focus-visible,.is-active) { color: var(--text-interactive); background: var(--surface-hover) }
 .question-filter-menu { min-width: min(268px, 100vw - 28px); max-height: min(414px, 100dvh - 220px) }
-.question-filter-menu-label { color: var(--text-secondary); margin: 6px 12px; font-size: var(--type-meta) }
+.question-filter-menu-label { color: var(--text-secondary); margin: var(--space-2) var(--menu-item-padding); font-size: var(--type-meta) }
 .question-filter-menu-item::after { content: attr(data-count); float: right; color: var(--text-tertiary); font-variant-numeric:tabular-nums }
 @media (max-height: 560px) {
   .question-filter-menu { max-height: calc(100dvh - 210px) }

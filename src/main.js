@@ -302,7 +302,14 @@ function createShell({ account = null, sessionChecking = false } = {}) {
     library.append(toolbar, listPane, accountMenu.menu);
     const placeholder = document.createElement('p');
     placeholder.className = 'reader-placeholder';
-    placeholder.textContent = 'Вибери питання зі списку';
+    const message = document.createElement('span');
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'button-secondary';
+    reset.textContent = 'Переглянути всі питання';
+    reset.hidden = true;
+    reset.addEventListener('click', () => questionsList.resetFilters());
+    placeholder.append(message, reset);
     workspace.append(library, questionInspector.element, placeholder);
     layout = createWorkspaceLayout(workspace, () => {
       if (questionsList && !location.hash.startsWith('#question/')) syncRoute();
@@ -476,9 +483,11 @@ function renderQuestions() {
   refresh?.schedule();
   const visible = visibleQuestions();
   const placeholder = app.querySelector('.reader-placeholder');
-  placeholder.textContent = visible.length ? 'Вибери питання зі списку'
+  placeholder.querySelector('button').hidden = visible.length > 0 || !questions.length;
+  placeholder.querySelector('span').textContent = visible.length ? 'Вибери питання зі списку'
     : listQuery.text ? 'Спробуй інший пошуковий запит'
-    : questions.length ? 'Зміни фільтри, щоб побачити інші питання' : 'Створи перше питання кнопкою +';
+    : questions.length ? (listQuery.status === QuestionStatusFilter.ACTIVE
+      ? 'Немає питань у роботі' : 'Немає питань за цими фільтрами') : 'Створи перше питання кнопкою +';
   questionsList.render({
     questions: visible,
     query: listQuery,

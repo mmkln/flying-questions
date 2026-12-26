@@ -1,16 +1,35 @@
 :root {
-  --gutter:clamp(14px,2.05vw,34px);
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-8:32px;
+  --space-10:40px;
+  --space-12:48px;
+  --space-16:64px;
+
+  --reader-max-width:990px;
+  --reader-section-gap:var(--space-6);
+  --reader-content-gap:var(--space-4);
+  --dialog-padding:var(--space-8);
+  --dialog-gap:var(--space-4);
+  --menu-padding:var(--space-2);
+  --menu-item-padding:var(--space-3);
+  --menu-item-gap:var(--space-3);
+  --gutter:clamp(24px,2vw,32px);
   --sidebar-width:clamp(360px,31vw,560px);
   --button-radius:18px;
-  --row-inset:clamp(36px,2.95vw,46px);
-  --row-indicator-inset:clamp(14px,1.2vw,18px);
+  --row-inset:calc(var(--gutter) + var(--space-2));
+  --row-indicator-inset:calc(var(--gutter) - var(--space-2));
   --row-radius:28px;
   --elevation:inset 0 1px 0 var(--highlight),0 12px 32px var(--shadow);
   --icon-sm:18px;
   --icon-md:22px;
   --icon-lg:26px;
   --hit-target:44px;
-  --control-gap:8px;
+  --control-gap:var(--space-2);
   --motion-control:140ms;
   --motion-easing:cubic-bezier(.2,.8,.2,1);
   --toolbar-icon:var(--icon-lg);
@@ -20,6 +39,28 @@
   --control-height:clamp(var(--hit-target),3.4vw,56px);
   --control-radius:clamp(12px,1vw,16px);
   --action-height:clamp(48px,3.5vw,56px);
+}
+@media(max-width:999px) {
+  :root {
+    --gutter:var(--space-5);
+    --reader-padding:clamp(20px,5vw,40px);
+    --reader-section-gap:var(--space-5);
+    --dialog-padding:var(--space-6);
+  }
+}
+@media(max-width:680px) {
+  :root {
+    --gutter:var(--space-4);
+    --reader-padding:var(--space-5);
+    --reader-section-gap:var(--space-4);
+    --dialog-padding:var(--space-5);
+  }
+}
+@media(max-width:365px) {
+  :root {
+    --reader-padding:var(--space-4);
+    --dialog-padding:var(--space-4);
+  }
 }
 @media (prefers-reduced-motion:no-preference) {
   button { transition:background-color var(--motion-control), color var(--motion-control), scale var(--motion-control) var(--motion-easing) }

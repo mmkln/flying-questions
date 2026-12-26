@@ -1,6 +1,6 @@
 .question-reader {
   color:var(--text-reading);
-  width:100%; max-width:100%; margin-top:clamp(18px,2.75vh,34px);
+  width:100%; max-width:100%; margin-top:var(--reader-section-gap);
   font:var(--weight-regular) calc(var(--type-body) * var(--reading-scale))/var(--leading-reading) var(--reading);
   letter-spacing:normal; overflow-wrap:anywhere;
 }
@@ -10,12 +10,12 @@
   margin:1.25em 0 .4em; letter-spacing:var(--tracking-heading); text-wrap:balance;
 }
 .question-reader :is(h1,h2) {
-  font-size:var(--type-article-h2); font-weight:var(--weight-bold); margin:1.65em 0 .6em;
+  font-size:var(--type-article-h2); font-weight:var(--weight-bold); margin:1.4em 0 .5em;
 }
 .question-reader h3 {
-  font-size:var(--type-article-h3); font-weight:var(--weight-selected); line-height:1.35; margin:1.45em 0 .5em;
+  font-size:var(--type-article-h3); font-weight:var(--weight-selected); line-height:1.35; margin:1.2em 0 .5em;
 }
-.question-reader p { margin:0 0 1.05em }
+.question-reader p { margin:0 0 1em }
 .question-reader strong { color:var(--text-primary); font-weight:var(--weight-semibold) }
 .question-reader :is(h1,h2,h3,h4,h5,h6) strong { font-weight:inherit }
 .question-reader a strong { color:inherit }
@@ -35,6 +35,7 @@
 .question-reader :is(.answer-title,.answer-opening) { margin:0 0 .65em }
 .question-reader .answer-kicker {
   font:var(--weight-emphasis) var(--type-meta)/var(--leading-ui) var(--ui);
-  color:var(--text-tertiary); margin:0 0 .65em; letter-spacing:normal;
+  color:var(--text-tertiary); margin:0 0 var(--space-2); letter-spacing:normal;
 }
+.context-toggle:not([hidden]) ~ .question-reader { margin-top:var(--reader-content-gap) }
 .question-reader > :first-child { margin-top:0 }

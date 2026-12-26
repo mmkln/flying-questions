@@ -7,14 +7,13 @@
 }
 .question-list-controls {
   display:grid; grid-template-columns:minmax(0,1fr) repeat(2,var(--control-height));
-  gap:clamp(6px,.8vw,14px);
+  gap:var(--space-2);
 }
 .question-list-controls > button, .question-filter-trigger {
   width:100%; height:var(--control-height); --icon-size:var(--toolbar-icon);
 }
 .library-tabs {
-  justify-content:space-between; margin:clamp(10px,2vh,22px) 0 .45em;
-  padding-bottom:3px;
+  justify-content:space-between; margin:var(--space-3) 0;
   font:var(--weight-emphasis) var(--type-navigation)/1.35 var(--ui);
 }
 .library-tabs button[aria-pressed=true] { color:var(--text-primary) }
@@ -31,7 +30,7 @@
 .questions-list-results { min-height:0; min-width:0 }
 .questions-list {
   height:100%; overflow:hidden auto; overscroll-behavior:contain;
-  padding:7px 0 24px;
+  padding:0 0 var(--space-6);
 }
 /* A transparent classic scrollbar still leaves a gap at the reader seam. */
 @media (min-width:1000px) and (forced-colors:none) {
@@ -39,8 +38,8 @@
   .questions-list::-webkit-scrollbar { display:none }
 }
 .question-row {
-  position:relative; display:flex; width:100%; align-items:center; gap:.55em;
-  text-align:left; padding:.72em var(--gutter) .72em var(--row-inset); min-height:3.3em;
+  position:relative; display:flex; width:100%; align-items:center; gap:var(--space-2);
+  text-align:left; padding:var(--space-3) var(--gutter) var(--space-3) var(--row-inset); min-height:3.3em;
   font:var(--weight-medium) var(--type-list)/1.42 var(--ui); letter-spacing:var(--tracking-ui);
 }
 .question-row:focus-visible { outline-offset:-2px }
@@ -81,34 +80,30 @@
 }
 .is-selected .question-text { -webkit-line-clamp:3 }
 .question-anchor-marker { color:var(--text-interactive) }
-.questions-list[data-view=draft_ready] .question-workflow-status {
-  white-space:nowrap;
-}
+.question-item[data-metadata=compact] .question-workflow-status { white-space:nowrap }
 .question-row svg { width:.95em; height:.95em }
 .question-workflow-status, .row-icon { font:var(--weight-medium) var(--type-meta)/var(--leading-ui) var(--ui); font-variant-numeric:tabular-nums; color:var(--text-tertiary) }
 .question-workflow-status { max-width:35%; overflow-wrap:anywhere }
-.questions-list[data-view=all] .question-row { padding-block:.56em; display:grid; grid-template-columns: minmax(0,1fr) auto; gap:3px 8px }
-.questions-list[data-view=all] .question-workflow-status { grid-column:1/-1; max-width:none }
-.questions-list[data-view=all] .row-icon,.questions-list[data-view=active] .row-icon { display:none }
+.question-item[data-metadata=status] .question-row {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--space-1) var(--space-2);
+}
+.question-item[data-metadata=status] .question-workflow-status:not(.sr-only) {
+  grid-column:1/-1; justify-self:start; max-width:none;
+  display:flex; align-items:center; gap:var(--space-1);
+}
+.questions-list[data-view=all] .question-row { padding-block:10px }
 .questions-list[data-view=active] .question-workflow-status {
   border-radius:10px; padding:.3em .6em; background:var(--surface-control); max-width:none; white-space:nowrap; font-weight:var(--weight-selected);
 }
 .questions-list[data-view=active] [data-state=in_progress] .question-workflow-status { color:var(--text-interactive); background:var(--surface-selected) }
-.questions-list:is([data-view=draft_ready],[data-view=closed]) .row-icon { display:none }
 .questions-list[data-view=all] .question-item[data-state=failed] .question-workflow-status::before {
-  content:""; display:inline-block; width:.65em; height:.65em; background:var(--text-attention); border-radius:50%; margin-right:.45em;
+  content:""; display:inline-block; width:.65em; height:.65em; background:var(--text-attention); border-radius:50%;
 }
 .question-item[data-state=failed] :is(.row-icon,.question-workflow-status) { color:var(--text-attention) }
 @media(max-width:999px) {
   .question-row:not(.is-selected)::before { inset-inline:0 }
-  .library-tabs { margin-inline:0 }
-  .questions-list { padding-right:10px }
-  .question-item { margin-left:10px }
-  .question-row { padding:.85em .7em; border-radius:16px }
-  .question-list-controls { gap:6px }
-  .questions-list[data-view=active] .question-row { flex-wrap:wrap }
-  .questions-list[data-view=active] .question-content { flex-basis:140px }
-  .questions-list-toolbar { padding-inline:14px }
+  .questions-list { padding-inline:var(--space-2) }
+  .question-row { padding-inline:var(--gutter); border-radius:16px }
 }
 @media(max-height:560px) {
   .library-tabs { margin-block:0 6px }
