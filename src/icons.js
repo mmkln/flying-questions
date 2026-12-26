@@ -22,6 +22,10 @@ function createOutlineIcon(elements) {
   return icon;
 }
 
+export function createDocumentIcon() {
+  return createOutlineIcon([['path', { d: 'M5 2h9l5 5v15H5z M14 2v5h5' }]]);
+}
+
 export function createAnchorIcon() {
   return createOutlineIcon([
     ['circle', { cx: '12', cy: '5', r: '3' }],

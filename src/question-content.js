@@ -17,6 +17,7 @@ export function readingMinutes(text) {
 
 export function getQuestionDensity(text) {
   const length = text.trim().length;
-  if (length <= 100) return 'short';
-  return length <= 300 ? 'regular' : 'long';
+  if (length <= 80) return 'short';
+  if (length <= 160) return 'regular';
+  return length <= 300 ? 'long' : 'extended';
 }

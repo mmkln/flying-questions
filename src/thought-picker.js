@@ -110,6 +110,7 @@ export function createThoughtPicker({
 
   function renderCount() {
     done.textContent = editing ? 'Застосувати' : selected.length ? 'Додати ' + selected.length : 'Готово';
+    done.classList.toggle('is-quiet', !editing && selected.length === 0);
     count.textContent = `Вибрано ${selected.length} з ${MAX_RESEARCH_CONTEXT_THOUGHTS}`;
   }
 

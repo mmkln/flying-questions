@@ -123,6 +123,7 @@ function createQuestionRowView({ onSelect } = {}) {
     }[state];
     const metadata = rowMetadata(question, filter, status);
     workflow.textContent = metadata;
+    workflow.classList.toggle('sr-only', filter === 'all' && state === 'ready');
     if (metadata !== status) {
       const description = document.createElement('span');
       description.className = 'sr-only';

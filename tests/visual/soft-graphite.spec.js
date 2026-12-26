@@ -19,6 +19,38 @@ const draft = [
 ].join('\n\n');
 
 test.use({viewport:{width:1487,height:1058},colorScheme:'dark'});
+for (const [width, count, colorScheme] of [[1069,1200,'dark'], [1487,28,'light'], [1920,5,'dark']]) {
+  test('joined sidebar selection ' + width, async ({page},info) => {
+    await page.setViewportSize({width,height:977});
+    await page.emulateMedia({colorScheme,reducedMotion:'reduce'});
+    await openLibrary(page,Array.from({length:count},(_,i)=>({
+      id:String(i),text:i+' '+titles[i%titles.length].repeat(10),created_at:'2026-01-01',workflow:null,
+    })));
+    const list = page.locator('.questions-list');
+    const rows = list.locator('.question-row');
+    const bounds = await list.boundingBox();
+    const panel = await page.locator('.detail-page').boundingBox();
+    expect(await list.evaluate(el=>el.scrollHeight>el.clientHeight)).toBe(count>5);
+    for (const index of [0,Math.floor(count/2),count-1]) {
+      await rows.nth(index).click();
+      const selected = list.locator('.is-selected');
+      await expect(selected).toBeInViewport();
+      const box = await selected.boundingBox();
+      expect(box.x).toBeCloseTo(bounds.x,0);
+      expect(box.x+box.width).toBeCloseTo(panel.x,0);
+      await expect(selected).toHaveCSS('background-color',await page.locator('.detail-page').evaluate(el=>getComputedStyle(el).backgroundColor));
+      if (index===Math.floor(count/2)) {
+        const next = rows.nth(index+1);
+        await next.hover();
+        await expect(next).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+        await page.screenshot({path:info.outputPath('hover.png')});
+        await next.click();
+        await expect(next).toBeInViewport();
+        if (count>5) expect(await list.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+      }
+    }
+  });
+}
 for (const review of [false,true]) {
   test(review ? 'graphite reader' : 'graphite composer',async ({page},info)=>{
     const capture = async name => {

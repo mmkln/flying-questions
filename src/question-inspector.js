@@ -4,6 +4,7 @@ import {
   createAnchorIcon,
   createClipIcon,
   createCheckIcon,
+  createDocumentIcon,
   createChevronIcon,
   createEditIcon,
 } from './icons.js';
@@ -197,7 +198,7 @@ export function createQuestionInspector({
     size.hidden = !body;
     element.dataset.state = state;
     title.textContent = question.text;
-    element.dataset.questionDensity = getQuestionDensity(question.text);
+    element.dataset.questionDensity = getQuestionDensity(title.textContent);
     const changed = isDraft && run.question_changed;
     find('.snapshot-warning').hidden = !changed;
     const saved = researchContextFromWorkflow(question.workflow);
@@ -231,6 +232,7 @@ export function createQuestionInspector({
       : presentation.title;
     meta.replaceChildren(label);
     if (presentation.answerNoteId) meta.prepend(createCheckIcon());
+    else if (state === DETAIL_STATE.READY_FOR_RESEARCH) meta.prepend(createDocumentIcon());
     progress.hidden = step === null;
     Array.from(progress.children).forEach((item, index) => {
       if (index === step) item.setAttribute('aria-current', 'step');

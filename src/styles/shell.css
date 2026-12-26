@@ -27,6 +27,7 @@
   clip-path: polygon(0 0,60% 28%,79% 9%,100% 17%,82% 25%,70% 64%,4% 100%,32% 58%);
 }
 .new-question-button {
+  box-shadow:var(--elevation);
   min-height: 44px;
   width: clamp(44px, 2.95vw, 54px);
   aspect-ratio: 1;
@@ -83,7 +84,7 @@
   min-height:clamp(62px,10vh,106px);
   margin-bottom:clamp(4px,.65vh,10px);
 }
-.new-question-plus svg { width:28px; height:28px; stroke-width:2.5 }
+.new-question-plus svg { width:var(--toolbar-icon); height:var(--toolbar-icon); stroke-width:2.25 }
 .library-pane .account-menu { margin:0 var(--gutter);  padding-block:clamp(6px,2.4vh,24px) }
 .library-pane .account-popover { left:0; right:auto; top:auto; bottom:calc(100% + 6px) }
 .account-trigger.is-authenticated {

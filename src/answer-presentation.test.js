@@ -33,7 +33,7 @@ test('context distinguishes previous question, instructions, references and empt
   assert.equal(getSnapshotPresentation({thoughts:[{id:'a'},{id:'a'}]},'Q').count, 1);
 });
 
-test('density changes only at the two length boundaries', () => {
-  assert.deepEqual([100,101,300,301].map(n=>getQuestionDensity('я'.repeat(n))),
-    ['short','regular','regular','long']);
+test('density changes at each title length boundary', () => {
+  assert.deepEqual([80,81,160,161,300,301].map(n=>getQuestionDensity('я'.repeat(n))),
+    ['short','regular','regular','long','long','extended']);
 });

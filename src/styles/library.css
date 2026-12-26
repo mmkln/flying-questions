@@ -12,7 +12,7 @@
 .question-list-controls > button, .question-filter-trigger {
   width:100%; height:var(--control-height); border-radius:50%; background:transparent;
 }
-.question-list-controls svg { width:26px; height:26px }
+.question-list-controls svg { width:var(--toolbar-icon); height:var(--toolbar-icon) }
 .library-tabs {
   justify-content:space-between; margin:clamp(10px,2vh,22px) 0 .45em;
   padding-bottom:3px;
@@ -30,33 +30,44 @@
 .library-anchor[aria-pressed=true] { background:var(--wash) }
 .questions-list-results { min-height:0; min-width:0 }
 .questions-list {
-  height:100%; overflow:auto; overscroll-behavior:contain;
-  padding:7px 0 24px; scrollbar-width:thin;
-  scrollbar-color:transparent transparent;
+  height:100%; overflow:hidden auto; overscroll-behavior:contain;
+  padding:7px 0 24px;
 }
-.questions-list:is(:hover,:focus-within) {
-  scrollbar-color:color-mix(in srgb,var(--muted) 32%,transparent) transparent;
-}
-@media (forced-colors:active) {
-  .questions-list:is(:hover,:focus-within), .questions-list { scrollbar-color:auto }
+/* A transparent classic scrollbar still leaves a gap at the reader seam. */
+@media (min-width:1000px) and (forced-colors:none) {
+  .questions-list { scrollbar-width:none }
+  .questions-list::-webkit-scrollbar { display:none }
 }
 .question-row {
   position:relative; display:flex; width:100%; align-items:center; gap:.55em;
-  text-align:left; border-radius:24px 0 0 24px; padding:.72em var(--gutter) .72em 1.25em; min-height:3.3em;
+  text-align:left; padding:.72em var(--gutter) .72em var(--row-inset); min-height:3.3em;
   font:500 var(--list-size)/1.38 var(--ui); letter-spacing:-.01em;
 }
 .question-row:focus-visible { outline-offset:-2px }
-.question-row:hover { background:var(--wash) }
-.question-item { position:relative; margin-left:16px }
+.question-item { position:relative }
+@media (hover:hover) {
+  .question-row:not(.is-selected) { isolation:isolate }
+  .question-row:not(.is-selected)::before {
+    content:""; position:absolute; inset:3px 12px; border-radius:16px;
+    background:var(--row-hover); opacity:0; pointer-events:none; z-index:-1;
+  }
+  .question-row:not(.is-selected):hover::before { opacity:1 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .question-row:not(.is-selected)::before { transition:opacity 140ms ease }
+}
 .question-row.is-selected { font-weight:700; background:var(--paper) }
 .question-item:has(.is-selected)::before {
   content:""; position:absolute; inset:20% auto 20% 0;
   width:5px; background:var(--accent); border-radius:5px; z-index:1; pointer-events:none;
 }
 @media(min-width:1000px) {
+  .question-item:has(.is-selected) { z-index:1 }
+  .question-item:has(.is-selected)::before { left:var(--row-indicator-inset) }
+  .question-row.is-selected { border-radius:var(--row-radius) 0 0 var(--row-radius) }
   .question-row.is-selected::before,.question-row.is-selected::after {
-    content:""; position:absolute; right:0; width:28px; height:28px;
-    background:radial-gradient(circle at 0 var(--origin),transparent 27px,var(--paper) 28px);
+    content:""; position:absolute; right:0; width:var(--row-radius); height:var(--row-radius);
+    background:radial-gradient(circle at 0 var(--origin),transparent calc(var(--row-radius) - 1px),var(--paper) var(--row-radius));
     pointer-events:none;
   }
   .question-row.is-selected::before { bottom:100%; --origin:0% }
@@ -65,10 +76,14 @@
 .question-content { min-width:0; flex:1 }
 .question-text {
   text-wrap:pretty;
-  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
   overflow:hidden; overflow-wrap:anywhere;
 }
+.is-selected .question-text { -webkit-line-clamp:3 }
 .question-anchor-marker { color:var(--accent) }
+.questions-list[data-view=draft_ready] .question-workflow-status {
+  color:color-mix(in srgb,var(--muted) 85%,var(--paper)); white-space:nowrap;
+}
 .question-row svg { width:.95em; height:.95em }
 .question-workflow-status, .row-icon { font:520 .9em var(--ui); color:var(--muted) }
 .question-workflow-status { max-width:35%; overflow-wrap:anywhere }
@@ -85,6 +100,7 @@
 }
 .question-item[data-state=failed] :is(.row-icon,.question-workflow-status) { color:var(--attention) }
 @media(max-width:999px) {
+  .question-row:not(.is-selected)::before { inset-inline:0 }
   .library-tabs { font-size:clamp(13px,3.8vw,18px); margin-inline:0 }
   .questions-list { padding-right:10px }
   .question-item { margin-left:10px }
