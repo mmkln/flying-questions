@@ -40,6 +40,7 @@ import {
 import { getQuestionNavigation } from './question-navigation.js';
 import { QuestionStatusFilter } from './question-query.js';
 import '@fontsource-variable/manrope';
+import '@fontsource-variable/literata';
 import './styles.css';
 import './styles/tokens.css';
 import './styles/shell.css';
@@ -479,8 +480,13 @@ function renderQuestions() {
 
   questionInspector.updateNavigation(listQuery.status === QuestionStatusFilter.DRAFT_READY);
   refresh?.schedule();
+  const visible = visibleQuestions();
+  const placeholder = app.querySelector('.reader-placeholder');
+  placeholder.textContent = visible.length ? 'Вибери питання зі списку'
+    : listQuery.text ? 'Спробуй інший пошуковий запит'
+    : questions.length ? 'Зміни фільтри, щоб побачити інші питання' : 'Створи перше питання кнопкою +';
   questionsList.render({
-    questions: visibleQuestions(),
+    questions: visible,
     query: listQuery,
     counts: getQuestionCounts(selectQuestions(questions, { ...listQuery, status: 'all' })),
     selectedQuestionId,

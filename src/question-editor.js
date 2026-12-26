@@ -37,7 +37,6 @@ export function createQuestionEditor({
   icon.setAttribute('aria-hidden', 'true');
   icon.append(createQuestionIcon());
 
-  title.className = 'sr-only';
   title.id = 'question-editor-title';
 
   textarea.className = 'question-editor-textarea';
@@ -104,7 +103,7 @@ export function createQuestionEditor({
     opener = document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null;
-    title.textContent = session.mode === 'create' ? 'Нове питання' : 'Змінити питання';
+    title.textContent = session.mode === 'create' ? 'Нове питання' : 'Редагувати питання';
     textarea.value = session.originalText;
     textarea.placeholder = 'Введи питання…';
     textarea.setAttribute('aria-label', 'Question text');

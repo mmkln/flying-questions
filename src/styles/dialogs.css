@@ -5,81 +5,90 @@ dialog {
   background: var(--panel);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 24px 70px rgb(34 14 29 / 18%);
+  border-radius: 30px;
+  box-shadow: 0 24px 70px rgb(22 43 90 / 18%);
 }
-dialog::backdrop { background: rgb(34 14 29 / 28%) }
+body:has(.thought-picker-dialog[open]) .reader-footer { opacity:.45 }
+dialog::backdrop { background: rgb(22 43 90 / 32%) }
 dialog button { min-height: 44px }
-.question-editor-form { display: grid; padding: 22px; gap: 18px }
+.question-editor-form { display: grid; padding: 28px; gap: 18px }
+.question-editor-header { display:flex; align-items:center; gap:8px }
 .question-editor-icon svg { width: 26px; height: 26px; color: var(--accent) }
 .question-editor-textarea {
   width: 100%;
-  border: 0;
-  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius:16px; padding:16px;
   resize: vertical;
   min-height: min(240px, 35dvh);
   max-height: 54dvh;
-  background: transparent;
+  background: var(--wash);
   font: 18px/1.5 var(--ui);
 }
 .question-editor-footer, .question-editor-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
 .question-editor-actions { margin-left: auto }
 .question-editor-counter { font-size: 13px; color: var(--muted) }
 .question-editor-status { color: var(--attention) }
-.question-editor-actions button { padding: 0 14px; border-radius: 12px }
+.question-editor-actions button { padding: 0 20px; border-radius: 999px }
 .question-editor-primary { background: var(--solid); color: white }
 .question-editor-secondary { color: var(--accent) }
+.thought-picker-dialog { width:min(48.5vw,780px); min-width:min(580px,94vw); border:none }
+@media(min-width:1000px) {
+  .thought-picker-dialog { left:calc(var(--sidebar-width) - 5vw); margin:auto; top:clamp(0px,100dvh - 780px,15dvh) }
+}
 .thought-picker {
   display: flex;
   flex-direction: column;
-  max-height: 88dvh;
-  padding: 18px 24px;
-  gap: 16px;
+  max-height: 84dvh;
+  padding: clamp(20px,2.4vw,40px);
+  gap: clamp(14px,2.1vh,22px);
 }
 .thought-picker header, .thought-picker-scope, .thought-search-box { display: flex; align-items: center }
 .thought-picker header { gap: 6px }
-.thought-picker h2 { font: 500 22px var(--ui); flex: 1 }
-.thought-picker-close { order: -1; width: 44px; margin-left: -14px; color: var(--accent) }
-.thought-picker-done { color: var(--accent); font: 500 18px var(--ui) }
+.thought-picker h2 { font: 800 clamp(22px,2.15vw,36px) var(--ui); flex: 1 }
+.thought-picker-close { width:44px; font-size:36px }
+.thought-picker-done { min-width:min(12vw,200px); background:var(--solid); color:white; padding:0 1.65em; border-radius:999px; min-height:var(--action-height); font:650 clamp(16px,1.3vw,22px) var(--ui) }
 .thought-search-box {
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 12px;
   gap: 10px;
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  background: var(--wash);
   color: var(--muted);
 }
 .thought-search-box:focus-within { outline: 1px solid var(--accent) }
 .thought-search-box svg { width: 20px }
-.thought-picker-search { flex: 1; min-width: 0; min-height: 44px; color: var(--ink); background: transparent; outline: none; border: 0 }
-.thought-picker-scope { font: italic 18px var(--ui); gap: 12px; margin-top: 12px }
-.thought-picker-scope::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+.thought-picker-search { flex: 1; min-width: 0; min-height:var(--control-height); font-size:clamp(16px,1.3vw,22px); color: var(--ink); background: transparent; outline: none; border: 0 }
+.thought-picker-scope { font: 700 clamp(16px,1.36vw,22px) var(--ui); gap: 12px; margin-top: 0 }
+.thought-picker-item + .thought-picker-item { margin-top:10px }
+.thought-picker-empty { overflow-wrap:anywhere }
 .thought-picker-list { overflow: auto; overscroll-behavior: contain; list-style: none; padding: 0; margin: 0; min-height: 0; max-height: 50dvh }
 .thought-picker-option {
   display: grid;
   width: 100%;
-  grid-template-columns: minmax(0,1fr) auto 26px;
+  grid-template-columns: auto minmax(0,1fr);
   gap: 12px;
   align-items: center;
   text-align: left;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 13px 20px;
+  border-radius:16px;
+  border: 1px solid var(--line);
   outline-offset: -2px;
 }
 .thought-picker-option:focus-visible { background: var(--wash) }
 @media (hover:hover) { .thought-picker-option:hover { background: var(--wash) } }
-.thought-picker-check { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--muted) }
+.thought-picker-check { width: clamp(24px,2.15vw,34px); aspect-ratio:1; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--muted) }
 .thought-picker-check svg { width: 18px }
 .is-selected .thought-picker-check { background: var(--solid); color: white; border-color: var(--solid) }
-.thought-picker-copy { font: 18px/1.45 var(--ui); overflow-wrap: anywhere }
-.thought-picker-kind, .thought-picker-footer, .thought-picker-empty { color: var(--muted) }
-.thought-picker-footer { text-align: center; padding-bottom: env(safe-area-inset-bottom) }
+.thought-picker-copy { font: 600 clamp(16px,1.34vw,22px)/1.45 var(--ui); overflow-wrap: anywhere }
+.thought-picker-footer, .thought-picker-empty { color: var(--muted) }
+.thought-picker-footer { display:flex; align-items:center; justify-content:space-between; margin-top:12px; font-size:clamp(14px,1.25vw,20px); gap:8px; padding-bottom: env(safe-area-inset-bottom) }
 @media (max-width: 680px) {
   .thought-picker-dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: var(--paper) }
   .thought-picker { max-height: none; height: 100%; padding-inline: var(--gutter) }
   .thought-picker-list { flex: 1; max-height: none }
-  .thought-picker-kind { display: none }
-  .thought-picker-option { grid-template-columns: minmax(0,1fr) 26px }
+  .thought-picker-option { padding:10px }
+  .thought-picker-footer { font-size:14px }
+  .thought-picker-done { padding-inline:1em }
   .thought-picker h2 { font-size: 20px }
 }
 @media (max-height: 480px) { .thought-picker { gap: 5px; padding-block: 4px } }

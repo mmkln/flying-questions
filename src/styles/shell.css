@@ -17,12 +17,12 @@
 
 }
 .app-toolbar-actions { gap: 18px; min-width: 0 }
-.app-title { font: 850 clamp(20px,2.02vw,36px)/1.2 system-ui, sans-serif; letter-spacing: -.025em; white-space: pre }
+.app-title { font: 800 clamp(21px,1.86vw,32px)/1.2 var(--ui); letter-spacing: -.025em; white-space: pre }
 .app-title::before {
   content: "";
-  width: 1.65em;
+  width: 1.95em;
   height: 1.35em;
-  margin-right: 11px;
+  margin-right: 14px;
   background: linear-gradient(32deg,var(--accent) 45%,#2555f4 46%,var(--accent) 72%);
   clip-path: polygon(0 0,60% 28%,79% 9%,100% 17%,82% 25%,70% 64%,4% 100%,32% 58%);
 }
@@ -31,8 +31,8 @@
   width: clamp(44px, 2.95vw, 54px);
   aspect-ratio: 1;
   justify-content: center;
-  background: var(--solid);
-  color: white;
+  background: var(--control-surface);
+  color: var(--accent);
   border-radius: 50%;
 }
 .new-question-plus { display: flex }
@@ -42,13 +42,13 @@
 .account-avatar {
   display: grid;
   place-items: center;
-  margin: auto;
+  margin: 0;
   width: 40px;
   height: 40px;
   border-radius: 50%;
   font: 500 18px var(--ui);
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--solid);
+  color: white;
 }
 .account-popover { width: min(280px, 90vw) }
 .account-popover-identity { display: flex; gap: 10px; align-items: center; padding: 10px; min-width: 0 }
@@ -64,11 +64,11 @@
 .theme-button[data-mode="dark"] .theme-icon-dark { display: inline-block }
 .account-popover .theme-button::after { content: attr(title); margin-left: 8px }
 
-.authenticated { display:block; background:var(--canvas) }
+.authenticated { display:block; background:radial-gradient(ellipse at 18% 55%,var(--canvas-deep),var(--canvas)) }
 .questions-workspace {
   display:grid;
-  grid-template: minmax(0,1fr) / clamp(362px,34.2vw,650px) minmax(0,1fr);
-  padding:var(--gutter) var(--gutter) var(--gutter) 0;
+  grid-template: minmax(0,1fr) / var(--sidebar-width) minmax(0,1fr);
+  padding:var(--workspace-inset); padding-left:0;
 }
 .library-pane {
   min-height:0;
@@ -76,29 +76,30 @@
   grid-template-rows:auto minmax(0,1fr) auto;
 }
 .library-pane .app-toolbar {
-  padding:0 calc(var(--gutter) * 2);
-  min-height:54px;
-  margin-bottom:clamp(10px,2.6vh,28px);
+  padding:0 var(--gutter);
+  min-height:clamp(62px,9vh,92px);
+  margin-bottom:clamp(8px,2vh,20px);
 }
 .new-question-plus svg { width:28px; height:28px; stroke-width:2.5 }
-.library-pane .account-menu { justify-self:start; margin:12px 0 8px calc(2 * var(--gutter)) }
+.library-pane .account-menu { margin:0 var(--gutter); border-top:1px solid var(--line); padding-block:clamp(6px,2.4vh,24px) }
 .library-pane .account-popover { left:0; right:auto; top:auto; bottom:calc(100% + 6px) }
 .account-trigger.is-authenticated {
   display:flex; align-items:center; gap:14px; color:var(--ink);
-  font:750 clamp(16px,1.38vw,23px) var(--ui);
+  width:100%; font:600 clamp(16px,1.38vw,23px) var(--ui);
 }
-.account-trigger .account-avatar { width:2.55em; height:auto; aspect-ratio:1; font-weight:750 }
+.account-trigger .account-chevron { margin-left:auto; transform:rotate(-90deg) }
+.account-trigger .account-avatar { width:clamp(40px,3.15vw,50px); height:auto; aspect-ratio:1; font-weight:750 }
 .reader-placeholder { display:grid; place-items:center; color:var(--muted) }
 .detail-page:not([hidden]) + .reader-placeholder { display:none }
 @media(max-width:999px) {
   .questions-workspace { display:block; padding:8px 0 }
   .library-pane { height:100% }
   .has-selection .library-pane, .questions-workspace:not(.has-selection) .detail-page, .reader-placeholder { display:none }
-  .library-pane .app-toolbar { padding:0 16px; margin-bottom:8px }
-  .library-pane .account-menu { margin:6px 16px }
+  .library-pane .app-toolbar { padding:0 16px; min-height:52px; margin-bottom:8px }
+  .library-pane .account-menu { margin:0 16px; padding-block:8px }
   .app-title { font-size:clamp(18px,5vw,25px) }
 }
 @media(max-height:560px) {
   .library-pane .app-toolbar { min-height:44px; margin-bottom:4px }
-  .library-pane .account-menu { margin-block:0 }
+  .library-pane .account-menu { padding-block:0 }
 }

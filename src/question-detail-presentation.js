@@ -11,6 +11,12 @@ export const DETAIL_STATE = Object.freeze({
   ANSWER: 'answer',
 });
 
+export function getResearchProgress(state) {
+  if (state === DETAIL_STATE.QUEUED) return 0;
+  if (state === DETAIL_STATE.IN_PROGRESS) return 1;
+  return null;
+}
+
 export const DETAIL_CONTEXT_MODE = Object.freeze({
   HIDDEN: 'hidden',
   EDITABLE: 'editable',

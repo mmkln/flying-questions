@@ -4,6 +4,8 @@ import { createContextMenu } from './context-menu.js';
 import {
   createAnchorIcon,
   createClipIcon,
+  createCheckIcon,
+  createChevronIcon,
   createMoreIcon,
 } from './icons.js';
 import {
@@ -11,6 +13,7 @@ import {
   DETAIL_STATE,
   getQuestionDetailPresentation,
   getSnapshotPresentation,
+  getResearchProgress,
 } from './question-detail-presentation.js';
 import { createResearchContextEditor } from './research-context-editor.js';
 import { researchContextFromWorkflow } from './research-context.js';
@@ -50,7 +53,10 @@ export function createQuestionInspector({
           <button class="heading-toggle" aria-controls="question-heading" aria-expanded="false" hidden>Показати повністю</button>
         </div>
         <button class="context-toggle" aria-expanded="false" aria-controls="reading-context"></button>
-        <div class="research-state"><h2></h2><p></p></div>
+        <ol class="research-progress" aria-label="Етапи дослідження" hidden>
+          <li>У черзі</li><li>Досліджується</li><li>Чернетка</li>
+        </ol>
+        <p class="research-state" role="status" hidden></p>
         <p class="snapshot-warning" role="status" hidden>Чернетка відповідає на попередню версію питання. Саме її буде збережено в Notes.</p>
         <section id="reading-context" hidden><p role="status"></p><p class="original-question" hidden></p></section>
         <img class="answer-art" alt="" referrerpolicy="no-referrer" hidden>
@@ -60,6 +66,10 @@ export function createQuestionInspector({
     <div class="reader-footer">
       <p role="alert" hidden></p>
       <div class="reader-dock">
+        <div class="reader-position" hidden>
+          <button type="button" aria-label="Попередня чернетка"></button>
+          <span aria-live="polite"></span>
+        </div>
         <span class="review-hint"></span>
         <button class="reader-next"><span>Наступна</span><span>Далі</span> →</button>
         <button class="question-inspector-primary"></button>
@@ -71,6 +81,10 @@ export function createQuestionInspector({
   const back = find('.library-back');
   const previous = find('.menu-prev');
   const next = find('.menu-next');
+  const progress = find('.research-progress');
+  const position = find('.reader-position');
+  const previousDraft = position.querySelector('button');
+  previousDraft.append(createChevronIcon('up'));
   const expand = find('.heading-toggle');
   function setExpanded(value) {
     title.classList.toggle('is-expanded', value);
@@ -161,7 +175,10 @@ export function createQuestionInspector({
     previous.disabled = !nav.previous || busy;
     next.disabled = !nav.next || busy;
     const review = presentation.state === DETAIL_STATE.REVIEW_DRAFT;
-    const pending = [DETAIL_STATE.QUEUED, DETAIL_STATE.IN_PROGRESS].includes(presentation.state);
+    const pending = getResearchProgress(presentation.state) !== null;
+    position.hidden = !draftList || !review || nav.index < 0;
+    previousDraft.disabled = previous.disabled;
+    position.querySelector('span').textContent = position.hidden ? '' : (nav.index + 1) + ' з ' + nav.total;
     nextDraft.hidden = !nav.next || !(review || pending);
     nextDraft.firstElementChild.textContent = review ? 'Далі без збереження' : 'Наступне питання';
     nextDraft.disabled = busy;
@@ -203,7 +220,7 @@ export function createQuestionInspector({
     find('.snapshot-warning').hidden = !changed;
     const ready = state === DETAIL_STATE.READY_FOR_RESEARCH;
     find('.review-hint').hidden = !ready;
-    find('.review-hint').textContent = ready ? presentation.description : '';
+    find('.review-hint').textContent = ready ? 'Спочатку отримаєш чернетку' : '';
     const saved = researchContextFromWorkflow(question.workflow);
     showCount(saved.thoughts.length);
     original.hidden = true;
@@ -226,13 +243,25 @@ export function createQuestionInspector({
     element.scrollTop = 0;
     const meta = find('.reading-meta');
     const minutes = readingMinutes(body);
-    const label = isDraft ? 'Чернетка ШІ'
+    const step = getResearchProgress(state);
+    const failed = state === DETAIL_STATE.FAILED;
+    const label = isDraft ? 'Чернетка ШІ' + (minutes ? ' · ' + minutes + ' хв' : '')
+      : ready ? 'Нове питання'
+      : failed ? 'Потрібна увага'
       : presentation.answerNoteId ? 'Збережено в Notes'
-      : body ? 'Відповідь' : presentation.sectionLabel;
-    meta.textContent = minutes ? label + ' · ' + minutes + ' хв' : label;
-    find('.research-state').hidden = !presentation.title || Boolean(body);
-    find('.research-state h2').textContent = presentation.title || '';
-    find('.research-state p').textContent = ready ? '' : presentation.description || '';
+      : presentation.title;
+    meta.replaceChildren(label);
+    if (presentation.answerNoteId) meta.prepend(createCheckIcon());
+    progress.hidden = step === null;
+    Array.from(progress.children).forEach((item, index) => {
+      if (index === step) item.setAttribute('aria-current', 'step');
+      else item.removeAttribute('aria-current');
+      item.classList.toggle('completed', step !== null && index < step);
+    });
+    const status = find('.research-state');
+    status.hidden = !failed && step === null;
+    status.textContent = failed ? presentation.title + '. Контекст збережено.'
+      : presentation.description || '';
     const readOnly = contextMode === DETAIL_CONTEXT_MODE.SUMMARY;
     if (isDraft) details.append(context.element);
     else column.insertBefore(context.element, reader.element);
@@ -274,7 +303,7 @@ export function createQuestionInspector({
   };
 
   back.onclick = onClose;
-  previous.onclick = () => { menu.close(); onNavigate(getNavigation(current.id).previous); };
+  previousDraft.onclick = previous.onclick = () => { menu.close(); onNavigate(getNavigation(current.id).previous); };
   nextDraft.onclick = next.onclick = () => { menu.close(); onNavigate(getNavigation(current.id).next); };
   size.setAttribute('aria-pressed', 'false');
   size.onclick = () => {

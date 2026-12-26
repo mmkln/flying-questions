@@ -2,25 +2,25 @@
   display: flex;
   align-items: center;
   flex:1; min-width:0;
-  background:var(--paper); box-shadow:var(--shadow);
-  border-radius:999px; padding-inline:6px;
+  background:var(--control-surface);
+  border-radius:var(--control-radius); padding-inline:6px;
   color: var(--muted);
   position: relative;
 }
 .question-search-input {
   padding: 0;
-  height: clamp(44px,3.2vw,56px);
+  height: var(--control-height);
   min-width: 0;
   flex: 1;
   background: none;
   color: var(--ink);
   border: none;
-  font: 550 clamp(16px,1.38vw,22px) var(--ui);
+  font: 550 clamp(16px,1.28vw,22px) var(--ui);
   outline: none;
 }
 .question-search:focus-within { outline: 2px solid var(--accent) }
-.question-search button { display: grid; place-items: center; width: 48px; height: 44px }
-.question-search .question-search-clear { width: auto; padding: 0 10px; font-size: 15px }
+.question-search button { display: grid; place-items: center; width: 40px; height: 44px }
+.question-search .question-search-clear { width: 44px; font-size: 24px }
 .question-search-input::-webkit-search-cancel-button { appearance: none }
 :is(input, textarea)::placeholder { color: var(--muted); opacity: .9 }
 input, textarea { caret-color: var(--accent) }
@@ -54,7 +54,7 @@ input, textarea { caret-color: var(--accent) }
   padding-inline: 12px;
 }
 [role=menu] button:is(:hover,:focus-visible,.is-active) { color: var(--accent); background: var(--wash) }
-.question-filter-menu { min-width: 235px; max-height: min(414px, 100dvh - 350px) }
+.question-filter-menu { min-width: 235px; max-height: min(414px, 100dvh - 220px) }
 .question-filter-menu-label { color: var(--muted); margin: 6px 12px; font-size: 13px }
 .question-filter-menu-item::after { content: attr(data-count); float: right; color: var(--muted) }
 @media (max-height: 560px) {

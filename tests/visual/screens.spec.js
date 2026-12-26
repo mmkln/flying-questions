@@ -21,7 +21,7 @@ async function capture(page, info, name) {
   }
   await page.screenshot({path: info.outputPath(name + '.png'), animations:'disabled'});
 }
-const sizes = [[320,720],[375,812],[390,844],[426,923],[768,1024],[1024,768],[1366,768],[1440,900],[1920,1080]];
+const sizes = [[320,720],[375,812],[390,844],[426,923],[768,1024],[1024,768],[1366,768],[1440,900],[1586,992],[1920,1080]];
 for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) {
   test(width + '-' + colorScheme, async ({page},info) => {
     await page.setViewportSize({width,height});

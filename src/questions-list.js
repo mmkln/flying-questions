@@ -43,7 +43,7 @@ export function formatQuestionDate(value, withYear = false) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat('uk-UA', {
     month: 'short',
     day: 'numeric',
     year: withYear ? 'numeric' : undefined,
@@ -203,7 +203,8 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   searchInput.setAttribute('aria-label', 'Search questions');
   clearButton.className = 'question-search-clear';
   clearButton.type = 'button';
-  clearButton.textContent = 'Очистити';
+  clearButton.textContent = '×';
+  clearButton.setAttribute('aria-label', 'Очистити пошук');
   clearButton.hidden = true;
 
   listControls.className = 'question-list-controls';

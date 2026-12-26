@@ -1,4 +1,4 @@
-import { createCheckIcon, createChevronIcon, createSearchIcon } from './icons.js';
+import { createCheckIcon, createSearchIcon } from './icons.js';
 import { normalizeResearchContext, MAX_RESEARCH_CONTEXT_THOUGHTS } from './research-context.js';
 
 function compactText(value) {
@@ -23,6 +23,7 @@ export function createThoughtPicker({
   const count = document.createElement('span');
   const done = document.createElement('button');
   let selected = [];
+  let editing = false;
   let activeQuestionId = null;
   let searchTimer = null;
   let activeRequestController = null;
@@ -36,13 +37,13 @@ export function createThoughtPicker({
   close.type = 'button';
   close.className = 'thought-picker-close';
   close.setAttribute('aria-label', 'Close');
-  close.append(createChevronIcon('left'));
+  close.textContent = '×';
   header.append(title, close);
   search.type = 'search';
   search.className = 'thought-picker-search';
-  search.placeholder = 'Пошук серед думок';
+  search.placeholder = 'Пошук серед усіх думок';
   search.autocomplete = 'off';
-  search.setAttribute('aria-label', 'Пошук серед думок');
+  search.setAttribute('aria-label', 'Пошук серед усіх думок');
   scope.className = 'thought-picker-scope';
   status.className = 'thought-picker-status';
   status.hidden = true;
@@ -51,9 +52,7 @@ export function createThoughtPicker({
   count.className = 'thought-picker-count';
   done.type = 'button';
   done.className = 'thought-picker-done';
-  done.textContent = 'Готово';
-  header.append(done);
-  footer.append(count);
+  footer.append(count, done);
   const searchBox = document.createElement('div');
   searchBox.className = 'thought-search-box';
   searchBox.append(createSearchIcon(), search);
@@ -78,7 +77,6 @@ export function createThoughtPicker({
       const button = document.createElement('button');
       const check = document.createElement('span');
       const copy = document.createElement('span');
-      const kind = document.createElement('small');
       const isSelected = selected.some(({ id }) => id === thought.id);
 
       item.className = 'thought-picker-item';
@@ -90,10 +88,8 @@ export function createThoughtPicker({
       if (isSelected) check.append(createCheckIcon());
       copy.className = 'thought-picker-copy';
       copy.textContent = compactText(thought.text);
-      kind.className = 'thought-picker-kind';
-      kind.textContent = thought.kind || 'thought';
       button.disabled = !isSelected && selected.length >= MAX_RESEARCH_CONTEXT_THOUGHTS;
-      button.append(copy, kind, check);
+      button.append(check, copy);
       button.addEventListener('click', () => {
         if (isSelected) {
           selected = selected.filter(({ id }) => id !== thought.id);
@@ -113,6 +109,7 @@ export function createThoughtPicker({
   }
 
   function renderCount() {
+    done.textContent = editing ? 'Застосувати' : selected.length ? 'Додати ' + selected.length : 'Готово';
     count.textContent = `${selected.length} з ${MAX_RESEARCH_CONTEXT_THOUGHTS} вибрано`;
   }
 
@@ -121,7 +118,7 @@ export function createThoughtPicker({
     {
       label,
       empty = 'Думок не знайдено.',
-      loading = 'Loading…',
+      loading = 'Завантаження…',
     } = {},
   ) {
     activeRequestController?.abort();
@@ -144,7 +141,7 @@ export function createThoughtPicker({
       if (error?.name === 'AbortError' || controller !== activeRequestController) return;
 
       status.classList.add('is-error');
-      status.textContent = error.message || 'Could not load thoughts.';
+      status.textContent = error.message || 'Не вдалося завантажити думки.';
     } finally {
       if (
         controller === activeRequestController
@@ -158,6 +155,7 @@ export function createThoughtPicker({
   async function open({ questionId, selectedThoughts = [] }) {
     activeQuestionId = questionId;
     selected = normalizeResearchContext({ thoughts: selectedThoughts }).thoughts;
+    editing = selected.length > 0;
     search.value = '';
     renderCount();
     if (!dialog.open) dialog.showModal();
@@ -167,7 +165,7 @@ export function createThoughtPicker({
       (options) => loadSuggestions?.(questionId, options) || [],
       {
         label: 'Пов’язані напряму',
-        empty: 'No directly connected thoughts. Пошук серед думок instead.',
+        empty: 'Немає прямих зв’язків. Спробуй пошук серед усіх думок.',
       },
     );
   }
@@ -186,7 +184,7 @@ export function createThoughtPicker({
           (options) => loadSuggestions?.(activeQuestionId, options) || [],
           {
             label: 'Пов’язані напряму',
-            empty: 'No directly connected thoughts. Пошук серед думок instead.',
+            empty: 'Немає прямих зв’язків. Спробуй пошук серед усіх думок.',
           },
         );
         return;
@@ -195,8 +193,8 @@ export function createThoughtPicker({
         (options) => searchThoughts?.(query, options) || [],
         {
           label: 'Усі думки',
-          loading: 'Searching…',
-          empty: `No thoughts match “${query}”.`,
+          loading: 'Пошук…',
+          empty: `За запитом «${query}» думок не знайдено.`,
         },
       );
     }, 180);

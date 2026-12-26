@@ -1,4 +1,4 @@
-import { createPlusIcon } from './icons.js';
+import { createClipIcon, createChevronIcon, createPlusIcon } from './icons.js';
 import {
   hasResearchContext,
   MAX_RESEARCH_CONTEXT_THOUGHTS,
@@ -24,7 +24,9 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   const noteLabel = document.createElement('label');
   const note = document.createElement('textarea');
   const thoughtsHeader = document.createElement('div');
-  const thoughtsLabel = document.createElement('p');
+  const thoughtsLabel = createButton('', 'research-context-thoughts-label');
+  const count = document.createElement('span');
+  thoughtsLabel.append(createClipIcon(), count, createChevronIcon('down'));
   const addThoughts = createButton('Додати думки', 'research-context-add-thoughts');
   addThoughts.prepend(createPlusIcon());
   const thoughts = document.createElement('ul');
@@ -44,7 +46,13 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   note.id = 'research-context-note';
 
   thoughtsHeader.className = 'research-context-thoughts-header';
-  thoughtsLabel.className = 'research-context-thoughts-label';
+  thoughts.id = 'attached-thoughts';
+  thoughtsLabel.setAttribute('aria-controls', thoughts.id);
+  function expand(open) {
+    thoughts.hidden = !open;
+    thoughtsLabel.setAttribute('aria-expanded', String(open));
+  }
+  thoughtsLabel.onclick = () => expand(thoughts.hidden);
   thoughts.className = 'research-context-thoughts';
   thoughts.setAttribute('aria-label', 'Selected thoughts');
   thoughtsHeader.append(thoughtsLabel, addThoughts);
@@ -91,9 +99,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
     if (noteText) {
       const copy = document.createElement('p');
       copy.textContent = noteText;
-      const label = document.createElement('span');
-      label.textContent = noteLabel.textContent;
-      summary.append(label, copy);
+      summary.append(copy);
     }
     if (value.thoughts.length) {
       const list = document.createElement('ul');
@@ -103,9 +109,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
         item.textContent = compactText(thought.text);
         list.append(item);
       }
-      const label = document.createElement('span');
-      label.textContent = thoughtsLabel.textContent;
-      summary.append(label, list);
+      summary.append(list);
     }
   }
 
@@ -120,8 +124,11 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
     hint.hidden = value.thoughts.length > 0;
     summary.hidden = !isSummary || !hasContext;
     note.value = value.note;
-    thoughtsLabel.textContent = value.thoughts.length ? 'Контекст · ' + value.thoughts.length : 'Контекст';
-    addThoughts.disabled = value.thoughts.length >= MAX_RESEARCH_CONTEXT_THOUGHTS;
+    thoughtsLabel.disabled = !value.thoughts.length;
+    expand(true);
+    count.textContent = value.thoughts.length ? 'Контекст · ' + value.thoughts.length : 'Контекст';
+    addThoughts.lastChild.textContent = value.thoughts.length >= MAX_RESEARCH_CONTEXT_THOUGHTS
+      ? 'Змінити вибір' : 'Додати думки';
     renderThoughts({ editable: canEdit });
     renderSummary();
   }
