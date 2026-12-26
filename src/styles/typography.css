@@ -1,0 +1,76 @@
+:root {
+  --ui: "Manrope Variable", system-ui, sans-serif;
+  --reading: "Literata Variable", Georgia, serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-emphasis: 550;
+  --weight-semibold: 600;
+  --weight-selected: 650;
+  --weight-bold: 700;
+
+  --type-brand: clamp(22px, 1.7vw, 26px);
+  --type-navigation: clamp(15px, 1.15vw, 17px);
+  --type-list: clamp(16px, 1.2vw, 18px);
+  --type-meta: clamp(13px, 1vw, 15px);
+  --type-control: clamp(16px, 1.2vw, 18px);
+  --type-menu: clamp(15px, 1.05vw, 16px);
+  --type-input: clamp(16px, 1.2vw, 18px);
+  --type-editor: clamp(18px, 1.4vw, 20px);
+  --type-dialog-title: clamp(22px, 1.7vw, 26px);
+  --tracking-display: -.025em;
+  --tracking-heading: -.018em;
+  --tracking-ui: -.01em;
+  --leading-ui: 1.4;
+  --leading-reading: 1.62;
+  --leading-heading: 1.3;
+}
+
+@media (max-width: 999px) {
+  :root {
+    --type-brand: clamp(18px, 5vw, 25px);
+    --type-navigation: clamp(14px, 3.8vw, 17px);
+    --type-meta: 14px;
+  }
+}
+@media (max-width: 360px) {
+  :root { --type-navigation: 13px; --type-dialog-title: 20px }
+}
+
+/* Size text against the reader, independent of the sidebar and the window. */
+.reading-scroll { container: reader / inline-size }
+.reading-column {
+  --type-question-short: clamp(38px, 5cqi, 52px);
+  --type-question-regular: clamp(32px, 4cqi, 42px);
+  --type-question-long: clamp(28px, 3.3cqi, 34px);
+  --type-question-extended: clamp(27px, 3cqi, 32px);
+  --reading-scale: 1;
+  --type-body: clamp(19px, 2.3cqi, 24px);
+  --type-article-h2: clamp(23px, 2.65cqi, 27px);
+  --type-article-h3: clamp(20px, 2.3cqi, 23px);
+  --type-article-h4: clamp(18px, 2.1cqi, 21px);
+}
+.large-type .reading-column {
+  --type-question-long: clamp(32px, 3.3cqi, 34px);
+  --type-question-extended: 32px;
+  --reading-scale: 1.25;
+  --type-article-h2: clamp(25px, 2.9cqi, 30px);
+  --type-article-h3: clamp(23px, 2.6cqi, 27px);
+  --type-article-h4: clamp(21px, 2.4cqi, 25px);
+}
+@container reader (max-width: 600px) {
+  .reading-column {
+    --type-question-short: clamp(28px, 7.5cqi, 36px);
+    --type-question-regular: clamp(26px, 6.5cqi, 32px);
+    --type-question-long: clamp(24px, 6cqi, 28px);
+    --type-question-extended: clamp(23px, 5.5cqi, 26px);
+    --type-body: 18px;
+    --type-article-h2: 22px;
+    --type-article-h3: 20px;
+    --type-article-h4: 18px;
+  }
+  .large-type .reading-column {
+    --type-question-regular: clamp(27px, 6.5cqi, 32px);
+    --type-question-long: clamp(26px, 6cqi, 28px);
+    --type-question-extended: 26px;
+  }
+}

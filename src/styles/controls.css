@@ -13,7 +13,8 @@
 .button-primary, .button-secondary {
   display:inline-flex; align-items:center; justify-content:center; gap:var(--control-gap);
   min-height:var(--action-height); border-radius:var(--button-radius);
-  padding-inline:1.65em; font-weight:650;
+  padding-inline:1.65em; font:var(--weight-semibold) var(--type-control)/1.3 var(--ui);
+  letter-spacing:var(--tracking-ui);
 }
 .button-primary { background:var(--solid); color:var(--on-solid) }
 .button-disclosure { min-height:var(--hit-target) }
@@ -44,7 +45,7 @@ button[aria-busy=true] { cursor:progress }
   background: none;
   color: var(--ink);
   border: none;
-  font: 500 clamp(16px,1.28vw,22px) var(--ui);
+  font: var(--weight-medium) var(--type-input)/1.45 var(--ui);
   outline: none;
 }
 .question-search:focus-within { outline: 2px solid var(--accent) }
@@ -77,14 +78,14 @@ input, textarea { caret-color: var(--accent) }
 }
 [role=menu] button {
   min-height: 44px;
-  font: 560 15px var(--ui);
+  font: var(--weight-medium) var(--type-menu)/var(--leading-ui) var(--ui);
   text-align: left;
   border-radius: 10px;
   padding-inline: 12px;
 }
 [role=menu] button:is(:hover,:focus-visible,.is-active) { color: var(--accent); background: var(--wash) }
 .question-filter-menu { min-width: min(268px, 100vw - 28px); max-height: min(414px, 100dvh - 220px) }
-.question-filter-menu-label { color: var(--muted); margin: 6px 12px; font-size: 13px }
+.question-filter-menu-label { color: var(--muted); margin: 6px 12px; font-size: var(--type-meta) }
 .question-filter-menu-item::after { content: attr(data-count); float: right; color: inherit; opacity:.8; font-variant-numeric:tabular-nums }
 @media (max-height: 560px) {
   .question-filter-menu { max-height: calc(100dvh - 210px) }
@@ -95,7 +96,7 @@ input, textarea { caret-color: var(--accent) }
 .filter-count {
   position:absolute; top:-2px; right:-2px; pointer-events:none;
   min-width:17px; padding-inline:4px; border-radius:99px;
-  background:var(--signal); color:#141519; font:750 11px/17px var(--ui);
+  background:var(--signal); color:#141519; font:var(--weight-bold) 11px/17px var(--ui);
 }
 .question-filter-menu-item[data-value=failed]:not([data-count="0"])::after { color:var(--attention); opacity:1 }
-[role=menu] button.is-active { font-weight:750; background:color-mix(in srgb,var(--accent) 11%,var(--panel)) }
+[role=menu] button.is-active { font-weight:var(--weight-selected); background:color-mix(in srgb,var(--accent) 11%,var(--panel)) }

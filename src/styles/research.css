@@ -1,10 +1,10 @@
 .research-progress {
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:clamp(26px,6.1vh,64px) -5% 0;
-  padding:0; list-style:none; font-size:1.02em;
+  padding:0; list-style:none; font-size:var(--type-control);
 }
 .research-progress li {
   --node:clamp(20px,2.2vw,36px);
-  text-align:center; position:relative; font-weight:550;
+  text-align:center; position:relative; font-weight:var(--weight-emphasis);
 }
 .research-progress li::before {
   content:""; display:grid; place-items:center; margin:0 auto .65em;
@@ -18,7 +18,7 @@
 }
 .research-progress li.completed::before { content:"✓"; color:var(--on-solid); background:var(--solid); border-color:var(--solid) }
 .research-progress li.completed::after { background:var(--accent) }
-.research-progress [aria-current] { font-weight:800 }
+.research-progress [aria-current] { font-weight:var(--weight-bold) }
 .research-progress [aria-current]::before {
   background:var(--accent); border-color:var(--paper);
   box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 15%,transparent);
@@ -34,12 +34,12 @@
   background:color-mix(in srgb,var(--panel) 55%,var(--paper));
 }
 .research-composer:focus-within { border-color:color-mix(in srgb,var(--accent) 45%,var(--line)) }
-.instructions-label, .review-hint { color:var(--muted); font-weight:500 }
+.instructions-label, .review-hint { color:var(--muted); font-weight:var(--weight-medium) }
 .review-hint { text-align:center; margin-top:12px }
 .research-context-note {
   width:100%; min-width:0; resize:none; field-sizing:content;
   min-height:min(68px,22dvh); max-height:32dvh; padding:0; background:none;
-  border:0; outline:none; font:500 clamp(18px,1.45vw,23px)/1.42 var(--ui);
+  border:0; outline:none; font:var(--weight-medium) var(--type-input)/1.45 var(--ui);
 }
 .research-composer-toolbar {
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
@@ -48,8 +48,8 @@
 .research-composer-toolbar > div { margin-left:auto }
 .research-context-summary p { border-radius:18px; overflow-wrap:anywhere }
 .research-context .button-disclosure { display:flex; gap:var(--control-gap); align-items:center }
-.research-context-thoughts-label { gap:.7em; font-weight:550 }
-.research-context-add-thoughts { font-weight:500; color:var(--ink) }
+.research-context-thoughts-label { gap:.7em; font-weight:var(--weight-emphasis) }
+.research-context-add-thoughts { font-weight:var(--weight-medium); color:var(--ink) }
 [data-state=failed] .review-hint { display:none }
 .research-context-remove-thought { --icon-size:var(--icon-sm) }
 .research-context ul { padding:0; list-style:none; margin:0; display:grid; gap:12px }
@@ -58,17 +58,17 @@
   padding:8px 10px 8px 20px; overflow-wrap:anywhere;
   border:1px solid var(--line); border-radius:16px;
 }
-.research-context-thought-text { font-weight:550; flex:1; min-width:0 }
+.research-context-thought-text { font-weight:var(--weight-emphasis); flex:1; min-width:0 }
 .research-context-thought::before { content:""; background:currentColor; width:1em; height:1em; flex:none; mask:url('../assets/link.svg') center/contain no-repeat }
 .research-context-thought-kind { display:none }
 .research-context-summary { white-space:pre-wrap; display:grid; gap:1em }
 .research-context-summary p { background:var(--control-surface); padding:22px 18px }
-.research-context-summary { font-size:1.16em }
+.research-context-summary { font-size:var(--type-list); line-height:1.5 }
 .research-context-summary li { border:0; padding:0; min-height:2em }
 @media(max-width:680px) {
   .research-composer { margin-inline:0; padding:16px; border-radius:22px }
   .research-composer-toolbar .question-inspector-primary { padding-inline:14px }
-  .research-progress { font-size:clamp(12px,3vw,16px) }
+  .research-progress { font-size:var(--type-meta) }
   .research-progress { margin-inline:0 }
   .research-context { margin-top:20px; font-size:16px }
   .research-context li { gap:8px; padding:6px 4px 6px 10px }

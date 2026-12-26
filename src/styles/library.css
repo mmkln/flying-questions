@@ -15,11 +15,11 @@
 .library-tabs {
   justify-content:space-between; margin:clamp(10px,2vh,22px) 0 .45em;
   padding-bottom:3px;
-  font:500 clamp(15px,1.28vw,23px) var(--ui);
+  font:var(--weight-emphasis) var(--type-navigation)/1.35 var(--ui);
 }
 .library-tabs button {
   min-height:max(var(--hit-target),2.95em); min-width:var(--hit-target);
-  display:flex; justify-content:center; align-items:stretch; font-weight:550;
+  display:flex; justify-content:center; align-items:stretch;
 }
 .library-tabs button span { position:relative; display:flex; align-items:center }
 .library-tabs button[aria-pressed=true] span::after {
@@ -39,7 +39,7 @@
 .question-row {
   position:relative; display:flex; width:100%; align-items:center; gap:.55em;
   text-align:left; padding:.72em var(--gutter) .72em var(--row-inset); min-height:3.3em;
-  font:500 var(--list-size)/1.38 var(--ui); letter-spacing:-.01em;
+  font:var(--weight-medium) var(--type-list)/1.42 var(--ui); letter-spacing:var(--tracking-ui);
 }
 .question-row:focus-visible { outline-offset:-2px }
 .question-item { position:relative }
@@ -54,7 +54,7 @@
 @media (prefers-reduced-motion:no-preference) {
   .question-row:not(.is-selected)::before { transition:opacity 140ms ease }
 }
-.question-row.is-selected { font-weight:700; background:var(--paper) }
+.question-row.is-selected { font-weight:var(--weight-selected); background:var(--paper) }
 .question-item:has(.is-selected)::before {
   content:""; position:absolute; inset:20% auto 20% 0;
   width:5px; background:var(--accent); border-radius:5px; z-index:1; pointer-events:none;
@@ -83,13 +83,13 @@
   color:color-mix(in srgb,var(--muted) 85%,var(--paper)); white-space:nowrap;
 }
 .question-row svg { width:.95em; height:.95em }
-.question-workflow-status, .row-icon { font:520 .9em var(--ui); color:var(--muted) }
+.question-workflow-status, .row-icon { font:var(--weight-medium) var(--type-meta)/var(--leading-ui) var(--ui); font-variant-numeric:tabular-nums; color:var(--muted) }
 .question-workflow-status { max-width:35%; overflow-wrap:anywhere }
 .questions-list[data-view=all] .question-row { padding-block:.56em; display:grid; grid-template-columns: minmax(0,1fr) auto; gap:3px 8px }
-.questions-list[data-view=all] .question-workflow-status { grid-column:1/-1; max-width:none; font-size:.82em }
+.questions-list[data-view=all] .question-workflow-status { grid-column:1/-1; max-width:none }
 .questions-list[data-view=all] .row-icon,.questions-list[data-view=active] .row-icon { display:none }
 .questions-list[data-view=active] .question-workflow-status {
-  border-radius:10px; padding:.3em .6em; background:var(--control-surface); font-size:max(12px,.76em); max-width:none; white-space:nowrap; font-weight:680;
+  border-radius:10px; padding:.3em .6em; background:var(--control-surface); max-width:none; white-space:nowrap; font-weight:var(--weight-selected);
 }
 .questions-list[data-view=active] [data-state=in_progress] .question-workflow-status { color:var(--accent); background:var(--wash) }
 .questions-list:is([data-view=draft_ready],[data-view=closed]) .row-icon { display:none }
@@ -99,7 +99,7 @@
 .question-item[data-state=failed] :is(.row-icon,.question-workflow-status) { color:var(--attention) }
 @media(max-width:999px) {
   .question-row:not(.is-selected)::before { inset-inline:0 }
-  .library-tabs { font-size:clamp(13px,3.8vw,18px); margin-inline:0 }
+  .library-tabs { margin-inline:0 }
   .questions-list { padding-right:10px }
   .question-item { margin-left:10px }
   .question-row { padding:.85em .7em; border-radius:16px }

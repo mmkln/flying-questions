@@ -17,7 +17,7 @@
 
 }
 .app-toolbar-actions { gap: 18px; min-width: 0 }
-.app-title { font: 500 clamp(20px,1.8vw,28px)/1.2 var(--ui); letter-spacing: -.01em; white-space: pre }
+.app-title { font: var(--weight-semibold) var(--type-brand)/1.2 var(--ui); letter-spacing: var(--tracking-display); white-space: pre }
 .app-title::before {
   content: "";
   width: 1.95em;
@@ -47,13 +47,13 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  font: 500 18px var(--ui);
+  font: var(--weight-medium) var(--type-control) var(--ui);
   background: color-mix(in srgb,var(--ink) 18%,var(--canvas));
   color: var(--ink);
 }
 .account-popover { width: min(320px, 100vw - 32px) }
 .account-popover-identity { display: flex; gap: 10px; align-items: center; padding: 10px; min-width: 0 }
-.account-popover-copy { display: grid; min-width: 0; font-size: 14px }
+.account-popover-copy { display: grid; min-width: 0; font-size: var(--type-meta) }
 .account-popover-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .account-popover-copy small { color: var(--muted) }
 .account-menu-avatar { flex-shrink: 0; margin: 0 }
@@ -89,10 +89,10 @@
 .library-pane .account-popover { left:0; right:auto; top:auto; bottom:calc(100% + 6px) }
 .account-trigger.is-authenticated {
   display:flex; align-items:center; gap:14px; color:var(--ink);
-  width:100%; font:500 clamp(16px,1.28vw,21px) var(--ui);
+  width:100%; font:var(--weight-medium) var(--type-control) var(--ui);
 }
 .account-trigger .account-chevron { margin-left:auto; width:var(--icon-sm); height:var(--icon-sm) }
-.account-trigger .account-avatar { width:clamp(40px,3.15vw,50px); height:auto; aspect-ratio:1; font-weight:750 }
+.account-trigger .account-avatar { width:clamp(40px,3.15vw,50px); height:auto; aspect-ratio:1; font-weight:var(--weight-bold) }
 .reader-placeholder { display:grid; place-items:center; color:var(--muted) }
 .detail-page:not([hidden]) + .reader-placeholder { display:none }
 @media(max-width:999px) {
@@ -101,7 +101,6 @@
   .has-selection .library-pane, .questions-workspace:not(.has-selection) .detail-page, .reader-placeholder { display:none }
   .library-pane .app-toolbar { padding:0 16px; min-height:52px; margin-bottom:8px }
   .library-pane .account-menu { margin:0 16px; padding-block:8px }
-  .app-title { font-size:clamp(18px,5vw,25px) }
 }
 @media(max-height:560px) {
   .library-pane .app-toolbar { min-height:44px; margin-bottom:4px }
