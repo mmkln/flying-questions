@@ -1,29 +1,10 @@
 :root {
-  color-scheme: light;
-  --canvas:#eef1f6;
-  --canvas-deep:#e7ebf3;
-  --paper:#fff;
-  --panel:var(--paper);
-  --control-surface:#ffffffb8;
-  --ink:#090b10;
-  --muted:#414755;
-  --accent:#103af6;
-  --solid:#0d31ef;
-  --line:#d6ddea;
-  --wash:#f1f5ff;
-  --attention:#a95300;
-  --signal:#ffa400;
   --gutter:clamp(14px,2.05vw,34px);
   --sidebar-width:clamp(360px,31vw,560px);
   --button-radius:18px;
-  --on-solid:white;
   --row-inset:clamp(36px,2.95vw,46px);
   --row-indicator-inset:clamp(14px,1.2vw,18px);
   --row-radius:28px;
-  --row-hover:rgb(0 0 0 / 4%);
-  --paper-light:rgb(120 145 185 / 4%);
-  --highlight:rgb(255 255 255 / 65%);
-  --shadow:rgb(20 30 55 / 8%);
   --elevation:inset 0 1px 0 var(--highlight),0 12px 32px var(--shadow);
   --icon-sm:18px;
   --icon-md:22px;
@@ -39,26 +20,6 @@
   --control-height:clamp(var(--hit-target),3.4vw,56px);
   --control-radius:clamp(12px,1vw,16px);
   --action-height:clamp(48px,3.5vw,56px);
-}
-html[data-theme="dark"] {
-  color-scheme:dark;
-  --canvas:#141519;
-  --canvas-deep:#101115;
-  --paper:#202126;
-  --row-hover:rgb(255 255 255 / 4%);
-  --paper-light:rgb(255 255 255 / 2.5%);
-  --highlight:rgb(255 255 255 / 7%);
-  --shadow:rgb(0 0 0 / 22%);
-  --panel:#292a31;
-  --control-surface:#232429;
-  --ink:#f5f2ee;
-  --muted:#bbbcc5;
-  --accent:#88a6ff;
-  --solid:#84a3ff;
-  --on-solid:#10182c;
-  --line:rgb(255 255 255 / 12%);
-  --wash:rgb(255 255 255 / 6%);
-  --attention:#f5bb76;
 }
 @media (prefers-reduced-motion:no-preference) {
   button { transition:background-color var(--motion-control), color var(--motion-control), scale var(--motion-control) var(--motion-easing) }

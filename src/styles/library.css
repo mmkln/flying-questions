@@ -17,7 +17,9 @@
   padding-bottom:3px;
   font:var(--weight-emphasis) var(--type-navigation)/1.35 var(--ui);
 }
+.library-tabs button[aria-pressed=true] { color:var(--text-primary) }
 .library-tabs button {
+  color:var(--text-secondary);
   min-height:max(var(--hit-target),2.95em); min-width:var(--hit-target);
   display:flex; justify-content:center; align-items:stretch;
 }
@@ -25,7 +27,7 @@
 .library-tabs button[aria-pressed=true] span::after {
   content:""; position:absolute; inset:auto 0 -1px; height:3px; background:var(--accent);
 }
-@media (hover:hover) { .library-tabs button:hover { color:var(--accent) } }
+@media (hover:hover) { .library-tabs button:hover { color:var(--text-interactive) } }
 .questions-list-results { min-height:0; min-width:0 }
 .questions-list {
   height:100%; overflow:hidden auto; overscroll-behavior:contain;
@@ -54,7 +56,7 @@
 @media (prefers-reduced-motion:no-preference) {
   .question-row:not(.is-selected)::before { transition:opacity 140ms ease }
 }
-.question-row.is-selected { font-weight:var(--weight-selected); background:var(--paper) }
+.question-row.is-selected { font-weight:var(--weight-selected); background:var(--surface-reader) }
 .question-item:has(.is-selected)::before {
   content:""; position:absolute; inset:20% auto 20% 0;
   width:5px; background:var(--accent); border-radius:5px; z-index:1; pointer-events:none;
@@ -65,7 +67,7 @@
   .question-row.is-selected { border-radius:var(--row-radius) 0 0 var(--row-radius) }
   .question-row.is-selected::before,.question-row.is-selected::after {
     content:""; position:absolute; right:0; width:var(--row-radius); height:var(--row-radius);
-    background:radial-gradient(circle at 0 var(--origin),transparent calc(var(--row-radius) - 1px),var(--paper) var(--row-radius));
+    background:radial-gradient(circle at 0 var(--origin),transparent calc(var(--row-radius) - 1px),var(--surface-reader) var(--row-radius));
     pointer-events:none;
   }
   .question-row.is-selected::before { bottom:100%; --origin:0% }
@@ -78,25 +80,25 @@
   overflow:hidden; overflow-wrap:anywhere;
 }
 .is-selected .question-text { -webkit-line-clamp:3 }
-.question-anchor-marker { color:var(--accent) }
+.question-anchor-marker { color:var(--text-interactive) }
 .questions-list[data-view=draft_ready] .question-workflow-status {
-  color:color-mix(in srgb,var(--muted) 85%,var(--paper)); white-space:nowrap;
+  white-space:nowrap;
 }
 .question-row svg { width:.95em; height:.95em }
-.question-workflow-status, .row-icon { font:var(--weight-medium) var(--type-meta)/var(--leading-ui) var(--ui); font-variant-numeric:tabular-nums; color:var(--muted) }
+.question-workflow-status, .row-icon { font:var(--weight-medium) var(--type-meta)/var(--leading-ui) var(--ui); font-variant-numeric:tabular-nums; color:var(--text-tertiary) }
 .question-workflow-status { max-width:35%; overflow-wrap:anywhere }
 .questions-list[data-view=all] .question-row { padding-block:.56em; display:grid; grid-template-columns: minmax(0,1fr) auto; gap:3px 8px }
 .questions-list[data-view=all] .question-workflow-status { grid-column:1/-1; max-width:none }
 .questions-list[data-view=all] .row-icon,.questions-list[data-view=active] .row-icon { display:none }
 .questions-list[data-view=active] .question-workflow-status {
-  border-radius:10px; padding:.3em .6em; background:var(--control-surface); max-width:none; white-space:nowrap; font-weight:var(--weight-selected);
+  border-radius:10px; padding:.3em .6em; background:var(--surface-control); max-width:none; white-space:nowrap; font-weight:var(--weight-selected);
 }
-.questions-list[data-view=active] [data-state=in_progress] .question-workflow-status { color:var(--accent); background:var(--wash) }
+.questions-list[data-view=active] [data-state=in_progress] .question-workflow-status { color:var(--text-interactive); background:var(--surface-selected) }
 .questions-list:is([data-view=draft_ready],[data-view=closed]) .row-icon { display:none }
 .questions-list[data-view=all] .question-item[data-state=failed] .question-workflow-status::before {
-  content:""; display:inline-block; width:.65em; height:.65em; background:var(--signal); border-radius:50%; margin-right:.45em;
+  content:""; display:inline-block; width:.65em; height:.65em; background:var(--text-attention); border-radius:50%; margin-right:.45em;
 }
-.question-item[data-state=failed] :is(.row-icon,.question-workflow-status) { color:var(--attention) }
+.question-item[data-state=failed] :is(.row-icon,.question-workflow-status) { color:var(--text-attention) }
 @media(max-width:999px) {
   .question-row:not(.is-selected)::before { inset-inline:0 }
   .library-tabs { margin-inline:0 }

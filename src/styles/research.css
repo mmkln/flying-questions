@@ -8,19 +8,19 @@
 }
 .research-progress li::before {
   content:""; display:grid; place-items:center; margin:0 auto .65em;
-  width:var(--node); height:var(--node); border:2px solid var(--muted);
-  border-radius:50%; box-sizing:border-box; background:var(--paper);
+  width:var(--node); height:var(--node); border:2px solid var(--text-secondary);
+  border-radius:50%; box-sizing:border-box; background:var(--surface-reader);
 }
 .research-progress li:not(:last-child)::after {
   content:""; position:absolute; top:calc(var(--node) / 2);
   left:calc(50% + var(--node) / 2); width:calc(100% - var(--node));
-  height:2px; background:var(--line);
+  height:2px; background:var(--border-subtle);
 }
-.research-progress li.completed::before { content:"✓"; color:var(--on-solid); background:var(--solid); border-color:var(--solid) }
+.research-progress li.completed::before { content:"✓"; color:var(--text-on-primary); background:var(--action-primary); border-color:var(--action-primary) }
 .research-progress li.completed::after { background:var(--accent) }
 .research-progress [aria-current] { font-weight:var(--weight-bold) }
 .research-progress [aria-current]::before {
-  background:var(--accent); border-color:var(--paper);
+  background:var(--accent); border-color:var(--surface-reader);
   box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 15%,transparent);
 }
 .research-context { margin-top:clamp(24px,4.6vh,52px); min-width:0 }
@@ -30,11 +30,14 @@
   display:grid; grid-template-columns:minmax(0,1fr); gap:14px;
   margin-inline:calc(var(--inset) * -.4);
   padding:clamp(18px,1.6vw,26px) calc(var(--inset) * .4) 16px;
-  border:1px solid var(--line); border-radius:30px;
-  background:color-mix(in srgb,var(--panel) 55%,var(--paper));
+  border:1px solid var(--border-subtle); border-radius:30px;
+  background:color-mix(in srgb,var(--surface-panel) 55%,var(--surface-reader));
 }
-.research-composer:focus-within { border-color:color-mix(in srgb,var(--accent) 45%,var(--line)) }
-.instructions-label, .review-hint { color:var(--muted); font-weight:var(--weight-medium) }
+.research-composer:focus-within {
+  border-color:var(--focus-ring);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--focus-ring) 12%,transparent);
+}
+.instructions-label, .review-hint { color:var(--text-secondary); font-weight:var(--weight-medium) }
 .review-hint { text-align:center; margin-top:12px }
 .research-context-note {
   width:100%; min-width:0; resize:none; field-sizing:content;
@@ -43,26 +46,26 @@
 }
 .research-composer-toolbar {
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
-  gap:8px; padding-top:14px; border-top:1px solid var(--line);
+  gap:8px; padding-top:14px; border-top:1px solid var(--border-subtle);
 }
 .research-composer-toolbar > div { margin-left:auto }
 .research-context-summary p { border-radius:18px; overflow-wrap:anywhere }
 .research-context .button-disclosure { display:flex; gap:var(--control-gap); align-items:center }
 .research-context-thoughts-label { gap:.7em; font-weight:var(--weight-emphasis) }
-.research-context-add-thoughts { font-weight:var(--weight-medium); color:var(--ink) }
+.research-context-add-thoughts { font-weight:var(--weight-medium); color:var(--text-primary) }
 [data-state=failed] .review-hint { display:none }
 .research-context-remove-thought { --icon-size:var(--icon-sm) }
 .research-context ul { padding:0; list-style:none; margin:0; display:grid; gap:12px }
 .research-context li {
   display:flex; align-items:center; gap:1em; min-height:clamp(52px,6.8vh,70px);
   padding:8px 10px 8px 20px; overflow-wrap:anywhere;
-  border:1px solid var(--line); border-radius:16px;
+  border:1px solid var(--border-subtle); border-radius:16px;
 }
 .research-context-thought-text { font-weight:var(--weight-emphasis); flex:1; min-width:0 }
 .research-context-thought::before { content:""; background:currentColor; width:1em; height:1em; flex:none; mask:url('../assets/link.svg') center/contain no-repeat }
 .research-context-thought-kind { display:none }
 .research-context-summary { white-space:pre-wrap; display:grid; gap:1em }
-.research-context-summary p { background:var(--control-surface); padding:22px 18px }
+.research-context-summary p { background:var(--surface-control); padding:22px 18px }
 .research-context-summary { font-size:var(--type-list); line-height:1.5 }
 .research-context-summary li { border:0; padding:0; min-height:2em }
 @media(max-width:680px) {

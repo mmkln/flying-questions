@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light;
+  --surface-canvas: #eef1f6;
+  --surface-canvas-deep: #e7ebf3;
+  --surface-reader: #ffffff;
+  --surface-panel: #ffffff;
+  --surface-control: #ffffffb8;
+  --surface-subtle: #f3f5fa;
+  --surface-hover: #f1f5ff;
+  --surface-selected: #e5e9fe;
+  --surface-disabled: #dfe4ed;
+
+  --text-primary: #12151c;
+  --text-reading: #222633;
+  --text-secondary: #454d5e;
+  --text-tertiary: #565f70;
+  --text-placeholder: #606879;
+  --text-interactive: #103af6;
+  --text-attention: #934600;
+  --text-disabled: #697283;
+
+  --action-primary: #0d31ef;
+  --action-primary-hover: #0927ce;
+  --action-primary-pressed: #0822b6;
+  --text-on-primary: #ffffff;
+  --accent: #103af6;
+  --focus-ring: #4264df;
+  --status-warning: #ffa400;
+  --text-on-warning: #141519;
+  --border-subtle: #d6ddea;
+  --border-control: #b8c2d4;
+
+  --row-hover: rgb(0 0 0 / 4%);
+  --paper-light: rgb(120 145 185 / 4%);
+  --highlight: rgb(255 255 255 / 65%);
+  --shadow: rgb(20 30 55 / 8%);
+  --backdrop: rgb(5 12 28 / 36%);
+  --brand-fold: #2555f4;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --surface-canvas: #141519;
+  --surface-canvas-deep: #101115;
+  --surface-reader: #202126;
+  --surface-panel: #292a31;
+  --surface-control: #232429;
+  --surface-subtle: #2d2e35;
+  --surface-hover: #35363d;
+  --surface-selected: #333848;
+  --surface-disabled: #393c46;
+
+  --text-primary: #f5f2ee;
+  --text-reading: #e4e3df;
+  --text-secondary: #bdc1ce;
+  --text-tertiary: #a4a9b8;
+  --text-placeholder: #a1a6b6;
+  --text-interactive: #9ab4ff;
+  --text-attention: #f5bb76;
+  --text-disabled: #9096a5;
+
+  --action-primary: #84a3ff;
+  --action-primary-hover: #97b1ff;
+  --action-primary-pressed: #7798f8;
+  --text-on-primary: #10182c;
+  --accent: #88a6ff;
+  --focus-ring: #88a6ff;
+  --border-subtle: rgb(255 255 255 / 12%);
+  --border-control: #505461;
+
+  --row-hover: rgb(255 255 255 / 4%);
+  --paper-light: rgb(255 255 255 / 2.5%);
+  --highlight: rgb(255 255 255 / 7%);
+  --shadow: rgb(0 0 0 / 22%);
+}

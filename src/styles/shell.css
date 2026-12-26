@@ -23,7 +23,7 @@
   width: 1.95em;
   height: 1.35em;
   margin-right: 14px;
-  background: linear-gradient(32deg,var(--accent) 45%,#2555f4 46%,var(--accent) 72%);
+  background: linear-gradient(32deg,var(--accent) 45%,var(--brand-fold) 46%,var(--accent) 72%);
   clip-path: polygon(0 0,60% 28%,79% 9%,100% 17%,82% 25%,70% 64%,4% 100%,32% 58%);
 }
 .new-question-button {
@@ -32,13 +32,11 @@
   width: clamp(44px, 2.95vw, 54px);
   aspect-ratio: 1;
   justify-content: center;
-  background: var(--solid);
-  color: var(--on-solid);
   border-radius: 50%;
 }
 .new-question-plus { display: flex }
 .account-menu { position: relative; z-index: 10 }
-.account-trigger, .theme-button { min-width: 44px; min-height: 44px; color: var(--accent) }
+.account-trigger, .theme-button { min-width: 44px; min-height: 44px; color: var(--text-interactive) }
 .new-question-label { display:none }
 .account-avatar {
   display: grid;
@@ -48,27 +46,27 @@
   height: 40px;
   border-radius: 50%;
   font: var(--weight-medium) var(--type-control) var(--ui);
-  background: color-mix(in srgb,var(--ink) 18%,var(--canvas));
-  color: var(--ink);
+  background: color-mix(in srgb,var(--text-primary) 18%,var(--surface-canvas));
+  color: var(--text-primary);
 }
 .account-popover { width: min(320px, 100vw - 32px) }
 .account-popover-identity { display: flex; gap: 10px; align-items: center; padding: 10px; min-width: 0 }
 .account-popover-copy { display: grid; min-width: 0; font-size: var(--type-meta) }
 .account-popover-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
-.account-popover-copy small { color: var(--muted) }
+.account-popover-copy small { color: var(--text-tertiary) }
 .account-menu-avatar { flex-shrink: 0; margin: 0 }
-.account-menu-divider { height: 1px; margin: 5px 10px; background: var(--line) }
-.account-popover button { display:flex; align-items:center; gap:12px; color:var(--ink) }
-.account-popover button svg { flex:none; width:var(--icon-sm); height:var(--icon-sm); color:var(--muted) }
+.account-menu-divider { height: 1px; margin: 5px 10px; background: var(--border-subtle) }
+.account-popover button { display:flex; align-items:center; gap:12px; color:var(--text-primary) }
+.account-popover button svg { flex:none; width:var(--icon-sm); height:var(--icon-sm); color:var(--text-secondary) }
 .account-popover button:hover svg { color:inherit }
-.account-popover .account-destructive:hover { color:var(--attention) }
+.account-popover button.account-destructive:is(:hover,:focus-visible) { color:var(--text-attention) }
 @media(max-width:400px) {
   .app-shell:not(.authenticated) .app-title span { display:none }
   .app-shell:not(.authenticated) .app-toolbar-actions { gap:8px }
 }
 .account-popover .theme-button::after { content: attr(title); margin-left: 0 }
 
-.authenticated { display:block; background:radial-gradient(ellipse at 18% 55%,var(--canvas-deep),var(--canvas)) }
+.authenticated { display:block; background:radial-gradient(ellipse at 18% 55%,var(--surface-canvas-deep),var(--surface-canvas)) }
 .questions-workspace {
   display:grid;
   grid-template: minmax(0,1fr) / var(--sidebar-width) minmax(0,1fr);
@@ -88,12 +86,12 @@
 .library-pane .account-menu { margin:0 var(--gutter);  padding-block:clamp(6px,2.4vh,24px) }
 .library-pane .account-popover { left:0; right:auto; top:auto; bottom:calc(100% + 6px) }
 .account-trigger.is-authenticated {
-  display:flex; align-items:center; gap:14px; color:var(--ink);
+  display:flex; align-items:center; gap:14px; color:var(--text-primary);
   width:100%; font:var(--weight-medium) var(--type-control) var(--ui);
 }
 .account-trigger .account-chevron { margin-left:auto; width:var(--icon-sm); height:var(--icon-sm) }
 .account-trigger .account-avatar { width:clamp(40px,3.15vw,50px); height:auto; aspect-ratio:1; font-weight:var(--weight-bold) }
-.reader-placeholder { display:grid; place-items:center; color:var(--muted) }
+.reader-placeholder { display:grid; place-items:center; color:var(--text-secondary) }
 .detail-page:not([hidden]) + .reader-placeholder { display:none }
 @media(max-width:999px) {
   .questions-workspace { display:block; padding:8px 0 }

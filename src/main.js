@@ -43,6 +43,7 @@ import '@fontsource-variable/manrope';
 import '@fontsource-variable/literata';
 import '@fontsource-variable/literata/wght-italic.css';
 import './styles.css';
+import './styles/colors.css';
 import './styles/tokens.css';
 import './styles/typography.css';
 import './styles/shell.css';
@@ -127,10 +128,8 @@ function applyTheme() {
 
   document.documentElement.dataset.theme = resolvedTheme;
   document.documentElement.dataset.themeMode = themeMode;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute(
-    'content',
-    resolvedTheme === ThemeMode.DARK ? '#161615' : '#ffffff',
-  );
+  const surface = getComputedStyle(document.documentElement).getPropertyValue('--surface-reader').trim();
+  if (surface) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', surface);
   renderThemeButton();
 }
 
