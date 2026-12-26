@@ -105,6 +105,8 @@ test('create, attach twelve, search, cancel, remove and collapse',async ({page})
   await options.first().click();
   await page.keyboard.press('Escape');
   await expect(attached).toHaveCount(12);
+  await expect(attached.first()).toBeHidden();
+  await page.locator('.research-context-thoughts-label').click();
   await page.locator('.research-context-remove-thought').first().click();
   await expect(attached).toHaveCount(11);
   await page.locator('.research-context-thoughts-label').click();

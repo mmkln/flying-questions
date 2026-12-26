@@ -1,4 +1,4 @@
-import { createClipIcon, createChevronIcon, createPlusIcon } from './icons.js';
+import { createClipIcon, createChevronIcon } from './icons.js';
 import {
   hasResearchContext,
   MAX_RESEARCH_CONTEXT_THOUGHTS,
@@ -28,7 +28,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   const count = document.createElement('span');
   thoughtsLabel.append(createClipIcon(), count, createChevronIcon('down'));
   const addThoughts = createButton('Додати думки', 'research-context-add-thoughts');
-  addThoughts.prepend(createPlusIcon());
+  addThoughts.prepend(createClipIcon());
   const thoughts = document.createElement('ul');
   const summary = document.createElement('div');
   let value = normalizeResearchContext();
@@ -36,7 +36,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   element.className = 'research-context';
   content.className = 'research-context-editable';
   noteLabel.className = 'instructions-label';
-  noteLabel.textContent = 'Інструкції для ШІ';
+  noteLabel.textContent = 'Інструкція для ШІ';
   note.className = 'research-context-note';
   note.rows = 2;
   note.maxLength = 5000;
@@ -55,11 +55,18 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   thoughtsLabel.onclick = () => expand(thoughts.hidden);
   thoughts.className = 'research-context-thoughts';
   thoughts.setAttribute('aria-label', 'Selected thoughts');
-  thoughtsHeader.append(thoughtsLabel, addThoughts);
+  thoughtsHeader.append(thoughtsLabel);
+  const composer = document.createElement('div');
+  composer.className = 'research-composer';
+  const toolbar = document.createElement('div');
+  toolbar.className = 'research-composer-toolbar';
+  const actionSlot = document.createElement('div');
+  toolbar.append(addThoughts, actionSlot);
+  composer.append(noteLabel, note, thoughtsHeader, thoughts, toolbar);
   const hint = document.createElement('p');
-  hint.className = 'graph-hint';
-  hint.textContent = 'ШІ також може врахувати безпосередньо пов’язані думки.';
-  content.append(noteLabel, note, thoughtsHeader, thoughts, hint);
+  hint.className = 'review-hint';
+  hint.textContent = 'Спочатку отримаєш чернетку.';
+  content.append(composer, hint);
   summary.className = 'research-context-summary';
   element.append(content, summary);
 
@@ -86,6 +93,8 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
             thoughts: value.thoughts.filter(({ id }) => id !== thought.id),
           });
           render();
+          expand(value.thoughts.length > 0);
+          (value.thoughts.length ? thoughtsLabel : addThoughts).focus({preventScroll:true});
         });
         item.append(remove);
       }
@@ -121,11 +130,11 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
     element.hidden = mode === 'hidden';
     element.classList.toggle('is-summary', isSummary);
     content.hidden = !canEdit;
-    hint.hidden = value.thoughts.length > 0;
+    thoughtsHeader.hidden = !value.thoughts.length;
     summary.hidden = !isSummary || !hasContext;
     note.value = value.note;
     thoughtsLabel.disabled = !value.thoughts.length;
-    expand(true);
+    expand(value.thoughts.length > 0 && value.thoughts.length <= 3);
     count.textContent = value.thoughts.length ? 'Контекст · ' + value.thoughts.length : 'Контекст';
     addThoughts.lastChild.textContent = value.thoughts.length >= MAX_RESEARCH_CONTEXT_THOUGHTS
       ? 'Змінити вибір' : 'Додати думки';
@@ -142,6 +151,8 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
 
   return {
     element,
+    composer,
+    actionSlot,
     getValue() {
       return normalizeResearchContext(value);
     },

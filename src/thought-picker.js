@@ -110,7 +110,7 @@ export function createThoughtPicker({
 
   function renderCount() {
     done.textContent = editing ? 'Застосувати' : selected.length ? 'Додати ' + selected.length : 'Готово';
-    count.textContent = `${selected.length} з ${MAX_RESEARCH_CONTEXT_THOUGHTS} вибрано`;
+    count.textContent = `Вибрано ${selected.length} з ${MAX_RESEARCH_CONTEXT_THOUGHTS}`;
   }
 
   async function showResults(
@@ -152,7 +152,22 @@ export function createThoughtPicker({
     }
   }
 
-  async function open({ questionId, selectedThoughts = [] }) {
+  // Keep the native dialog for Escape, focus trapping and focus restoration.
+  let anchorElement;
+  function placeDialog() {
+    const rect = anchorElement.getBoundingClientRect();
+    const available = window.innerHeight - rect.top - 24;
+    const attached = rect.top >= 80 && available >= 480;
+    dialog.classList.toggle('is-attached', attached);
+    dialog.style.setProperty('--picker-x', rect.left + 'px');
+    dialog.style.setProperty('--picker-y', rect.top + 'px');
+    dialog.style.setProperty('--picker-width', rect.width + 'px');
+  }
+
+  async function open({ questionId, selectedThoughts = [], anchor }) {
+    anchorElement = anchor;
+    placeDialog();
+    window.addEventListener('resize', placeDialog);
     activeQuestionId = questionId;
     selected = normalizeResearchContext({ thoughts: selectedThoughts }).thoughts;
     editing = selected.length > 0;
@@ -200,6 +215,8 @@ export function createThoughtPicker({
     }, 180);
   });
   dialog.addEventListener('close', () => {
+    window.removeEventListener('resize', placeDialog);
+    anchorElement = null;
     window.clearTimeout(searchTimer);
     activeRequestController?.abort();
     activeRequestController = null;

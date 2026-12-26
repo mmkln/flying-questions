@@ -62,7 +62,6 @@ export function createQuestionInspector({
           <button type="button" aria-label="Попередня чернетка"></button>
           <span aria-live="polite"></span>
         </div>
-        <span class="review-hint"></span>
         <button class="reader-next"><span>Наступна</span><span>Далі</span> →</button>
         <button class="question-inspector-primary"></button>
       </div>
@@ -98,6 +97,7 @@ export function createQuestionInspector({
   const nextDraft = find('.reader-next');
   const anchor = find('.reader-anchor');
   const size = find('.reader-size');
+  const dock = find('.reader-dock');
   const primary = find('.question-inspector-primary');
   const error = find('[role=alert]');
   const details = find('#reading-context');
@@ -118,7 +118,9 @@ export function createQuestionInspector({
   anchor.append(createAnchorIcon());
   const reader = createQuestionReader();
   const context = createResearchContextEditor({
-    onAddThoughts: ({ selectedThoughts }) => picker.open({ questionId: current.id, selectedThoughts }),
+    onAddThoughts: ({ selectedThoughts }) => picker.open({
+      questionId: current.id, selectedThoughts, anchor: context.composer,
+    }),
   });
   const picker = createThoughtPicker({
     loadSuggestions: onLoadRelatedThoughts,
@@ -163,7 +165,10 @@ export function createQuestionInspector({
     primary.dataset.action = presentation.primaryAction?.action || '';
     primary.hidden = !presentation.primaryAction;
     primary.textContent = presentation.primaryAction?.label || '';
-    find('.reader-dock').hidden = nextDraft.hidden && primary.hidden;
+    const composing = presentation.contextMode === DETAIL_CONTEXT_MODE.EDITABLE;
+    const host = composing ? context.actionSlot : dock;
+    if (primary.parentElement !== host) host.append(primary);
+    dock.hidden = position.hidden && nextDraft.hidden && (composing || primary.hidden);
     primary.disabled = anchor.disabled = edit.disabled = busy;
     context.element.inert = busy;
     const anchored = hasAnchor(current);
@@ -195,9 +200,6 @@ export function createQuestionInspector({
     element.dataset.questionDensity = getQuestionDensity(question.text);
     const changed = isDraft && run.question_changed;
     find('.snapshot-warning').hidden = !changed;
-    const ready = state === DETAIL_STATE.READY_FOR_RESEARCH;
-    find('.review-hint').hidden = !ready;
-    find('.review-hint').textContent = ready ? 'Спочатку отримаєш чернетку' : '';
     const saved = researchContextFromWorkflow(question.workflow);
     showCount(saved.thoughts.length);
     original.hidden = true;
@@ -223,7 +225,7 @@ export function createQuestionInspector({
     const step = getResearchProgress(state);
     const failed = state === DETAIL_STATE.FAILED;
     const label = isDraft ? 'Чернетка ШІ' + (minutes ? ' · ' + minutes + ' хв' : '')
-      : ready ? 'Нове питання'
+      : state === DETAIL_STATE.READY_FOR_RESEARCH ? 'Нове питання'
       : failed ? 'Потрібна увага'
       : presentation.answerNoteId ? 'Збережено в Notes'
       : presentation.title;

@@ -3,7 +3,7 @@
   align-items: center;
   flex:1; min-width:0;
   background:var(--control-surface);
-  border-radius:var(--control-radius); padding-inline:6px;
+  border-radius:999px; padding-inline:10px; border:1px solid var(--line);
   color: var(--muted);
   position: relative;
 }
@@ -15,7 +15,7 @@
   background: none;
   color: var(--ink);
   border: none;
-  font: 550 clamp(16px,1.28vw,22px) var(--ui);
+  font: 500 clamp(16px,1.28vw,22px) var(--ui);
   outline: none;
 }
 .question-search:focus-within { outline: 2px solid var(--accent) }

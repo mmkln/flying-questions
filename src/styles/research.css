@@ -16,7 +16,7 @@
   left:calc(50% + var(--node) / 2); width:calc(100% - var(--node));
   height:2px; background:var(--line);
 }
-.research-progress li.completed::before { content:"✓"; color:white; background:var(--solid); border-color:var(--solid) }
+.research-progress li.completed::before { content:"✓"; color:var(--on-solid); background:var(--solid); border-color:var(--solid) }
 .research-progress li.completed::after { background:var(--accent) }
 .research-progress [aria-current] { font-weight:800 }
 .research-progress [aria-current]::before {
@@ -26,27 +26,33 @@
 .research-context { margin-top:clamp(24px,4.6vh,52px); min-width:0 }
 [data-state=failed] .research-context { margin-top:20px }
 .research-context-editable { display:grid; grid-template-columns:minmax(0,1fr); gap:12px }
-.instructions-label { font-weight:700 }
-.research-context-note,.research-context-summary p {
-  background:var(--wash); padding:16px 18px; border:1px solid var(--line);
-  border-radius:18px; font:500 1.22em/1.48 var(--ui);
-  overflow-wrap:anywhere; white-space:pre-wrap;
+.research-composer {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:14px;
+  margin-inline:calc(var(--inset) * -.4);
+  padding:clamp(18px,1.6vw,26px) calc(var(--inset) * .4) 16px;
+  border:1px solid var(--line); border-radius:30px;
+  background:color-mix(in srgb,var(--panel) 55%,var(--paper));
 }
+.research-composer:focus-within { border-color:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.instructions-label, .review-hint { color:var(--muted); font-weight:500 }
+.review-hint { text-align:center; margin-top:12px }
 .research-context-note {
   width:100%; min-width:0; resize:none; field-sizing:content;
-  min-height:min(132px,22dvh); max-height:32dvh;
+  min-height:min(68px,22dvh); max-height:32dvh; padding:0; background:none;
+  border:0; outline:none; font:500 clamp(18px,1.45vw,23px)/1.42 var(--ui);
 }
-.research-context-note:focus-visible {
-  outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%, transparent);
+.research-composer-toolbar {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  gap:8px; padding-top:14px; border-top:1px solid var(--line);
 }
-.research-context-thoughts-header { display:flex; align-items:center; justify-content:space-between; margin-top:3vh; flex-wrap:wrap }
+.research-composer-toolbar > div { margin-left:auto }
+.research-context-summary p { border-radius:18px; overflow-wrap:anywhere }
 .research-context button { min-height:44px; display:flex; gap:8px; align-items:center }
-.research-context button:enabled:hover { color:var(--accent) }
-.research-context-thoughts-label:disabled { opacity:1 }
+.research-context button:enabled:hover:not(.question-inspector-primary) { color:var(--accent) }
 .research-context-thoughts-label { gap:.7em; font-weight:550 }
-.research-context-thoughts-label:disabled svg:last-child { display:none }
 .research-context-thoughts-label[aria-expanded=false] svg:last-child { transform:rotate(90deg) }
-.research-context-add-thoughts { font-weight:700 }
+.research-context-add-thoughts { font-weight:500; color:var(--ink) }
+[data-state=failed] .review-hint { display:none }
 .research-context-remove-thought { width:44px; justify-content:center; font-size:1.3em }
 .research-context ul { padding:0; list-style:none; margin:0; display:grid; gap:12px }
 .research-context li {
@@ -57,12 +63,13 @@
 .research-context-thought-text { font-weight:550; flex:1; min-width:0 }
 .research-context-thought::before { content:""; background:currentColor; width:1em; height:1em; flex:none; mask:url('../assets/link.svg') center/contain no-repeat }
 .research-context-thought-kind { display:none }
-.graph-hint { color:var(--muted); font-size:16px }
 .research-context-summary { white-space:pre-wrap; display:grid; gap:1em }
 .research-context-summary p { background:var(--control-surface); padding:22px 18px }
 .research-context-summary { font-size:1.16em }
 .research-context-summary li { border:0; padding:0; min-height:2em }
 @media(max-width:680px) {
+  .research-composer { margin-inline:0; padding:16px; border-radius:22px }
+  .research-composer-toolbar .question-inspector-primary { padding-inline:14px }
   .research-progress { font-size:clamp(12px,3vw,16px) }
   .research-progress { margin-inline:0 }
   .research-context { margin-top:20px; font-size:16px }
