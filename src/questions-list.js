@@ -1,7 +1,7 @@
 import { questionTitle, readingMinutes } from './question-content.js';
 import { hasAnchor } from './anchors.js';
 import { createContextMenu } from './context-menu.js';
-import { createAnchorIcon, createSearchIcon, createFilterIcon, createStateIcon } from './icons.js';
+import { createCloseIcon, createAnchorIcon, createSearchIcon, createFilterIcon, createStateIcon } from './icons.js';
 import {
   getQuestionStatusFilterLabel,
   QuestionScope,
@@ -201,22 +201,22 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   searchInput.type = 'search';
   searchInput.placeholder = 'Пошук питань';
   searchInput.autocomplete = 'off';
-  searchInput.setAttribute('aria-label', 'Search questions');
-  clearButton.className = 'question-search-clear';
+  searchInput.setAttribute('aria-label', 'Пошук питань');
+  clearButton.className = 'question-search-clear icon-button';
   clearButton.type = 'button';
-  clearButton.textContent = '×';
+  clearButton.append(createCloseIcon());
   clearButton.setAttribute('aria-label', 'Очистити пошук');
   clearButton.hidden = true;
 
   listControls.className = 'question-list-controls';
   filterContainer.className = 'question-filter-menu-container';
-  filterTrigger.className = 'question-filter-trigger';
+  filterTrigger.className = 'question-filter-trigger icon-button';
   filterTrigger.type = 'button';
   filterTrigger.setAttribute('aria-haspopup', 'menu');
   filterTrigger.setAttribute('aria-expanded', 'false');
   filterMenu.className = 'question-filter-menu';
   filterMenu.setAttribute('role', 'menu');
-  filterMenu.setAttribute('aria-label', 'Filter questions');
+  filterMenu.setAttribute('aria-label', 'Фільтри питань');
   filterMenu.hidden = true;
 
   const statusLabel = createMenuLabel('Дослідження');
@@ -224,7 +224,10 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
     label: getQuestionStatusFilterLabel(status),
     group: 'status',
     value: status,
-    onChoose: (nextStatus) => requestQueryChange({ status: nextStatus }),
+    onChoose: (nextStatus) => {
+      filterMenuController.close({ restoreFocus: true });
+      requestQueryChange({ status: nextStatus });
+    },
   }));
   filterItems.push(...statusItems);
   filterMenu.append(statusLabel, ...statusItems);
@@ -237,27 +240,32 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   emptyState.hidden = true;
   list.className = 'questions-list';
   const searchButton = document.createElement('button');
+  searchButton.className = 'icon-button';
   searchButton.type = 'button';
-  searchButton.setAttribute('aria-label', 'Search questions');
+  searchButton.setAttribute('aria-label', 'Пошук питань');
   searchButton.append(createSearchIcon());
   function focusSearch() {
     searchInput.focus();
   }
   searchButton.onclick = focusSearch;
   search.append(searchButton, searchInput, clearButton);
-  filterTrigger.append(createFilterIcon());
+  const badge = document.createElement('span');
+  badge.className = 'filter-count';
+  badge.setAttribute('aria-hidden', 'true');
+  filterTrigger.append(createFilterIcon(), badge);
   const tabBar = document.createElement('nav');
   tabBar.className = 'library-tabs';
   const buttons = tabs.map(([value, name]) => {
     const button = document.createElement('button');
     button.addEventListener('click', () => requestQueryChange({ status: value }));
+    button.append(document.createElement('span'));
     tabBar.append(button);
     return { button, value, name };
   });
   const anchored = document.createElement('button');
-  anchored.className = 'library-anchor';
-  anchored.setAttribute('aria-label', 'Anchored only');
-  anchored.title = 'Anchored only';
+  anchored.className = 'library-anchor icon-button';
+  anchored.setAttribute('aria-label', 'Лише закріплені');
+  anchored.title = 'Лише закріплені';
   anchored.append(createAnchorIcon());
   anchored.onclick = () => requestQueryChange({
     scope: anchored.getAttribute('aria-pressed') === 'true' ? QuestionScope.ALL : QuestionScope.ANCHORED,
@@ -334,12 +342,13 @@ export function createQuestionsList({ onQueryChange, onSelect } = {}) {
   function renderFilterMenu(query, counts) {
     const summary = getActiveFilterSummary(query);
     const attention = shouldShowAttention(query, counts) ? 'Потрібна увага · ' + counts.status.failed : '';
-    filterTrigger.classList.toggle('has-attention', Boolean(attention));
+    badge.hidden = !attention;
+    badge.textContent = counts.status.failed > 99 ? '99+' : String(counts.status.failed);
     filterTrigger.title = ['Фільтри', summary, attention].filter(Boolean).join(' · ');
     filterTrigger.setAttribute('aria-label', filterTrigger.title);
     anchored.setAttribute('aria-pressed', String(query.scope === QuestionScope.ANCHORED));
     for (const { button, value, name } of buttons) {
-      button.textContent = value === QuestionStatusFilter.DRAFT_READY ? name + ' ' + counts.status[value] : name;
+      button.firstElementChild.textContent = value === QuestionStatusFilter.DRAFT_READY ? name + ' ' + counts.status[value] : name;
       button.title = name + ' · ' + counts.status[value];
       button.setAttribute('aria-pressed', String(value === query.status));
     }

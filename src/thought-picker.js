@@ -1,4 +1,4 @@
-import { createCheckIcon, createSearchIcon } from './icons.js';
+import { createCloseIcon, createCheckIcon, createSearchIcon } from './icons.js';
 import { normalizeResearchContext, MAX_RESEARCH_CONTEXT_THOUGHTS } from './research-context.js';
 
 function compactText(value) {
@@ -35,9 +35,9 @@ export function createThoughtPicker({
   title.id = 'thought-picker-title';
   title.textContent = 'Додати думки';
   close.type = 'button';
-  close.className = 'thought-picker-close';
-  close.setAttribute('aria-label', 'Close');
-  close.textContent = '×';
+  close.className = 'thought-picker-close icon-button';
+  close.setAttribute('aria-label', 'Закрити');
+  close.append(createCloseIcon());
   header.append(title, close);
   search.type = 'search';
   search.className = 'thought-picker-search';
@@ -51,7 +51,7 @@ export function createThoughtPicker({
   footer.className = 'thought-picker-footer';
   count.className = 'thought-picker-count';
   done.type = 'button';
-  done.className = 'thought-picker-done';
+  done.className = 'thought-picker-done button-primary';
   footer.append(count, done);
   const searchBox = document.createElement('div');
   searchBox.className = 'thought-search-box';

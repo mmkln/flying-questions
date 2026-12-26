@@ -1,6 +1,9 @@
 import { getQuestionDensity, readingMinutes } from './question-content.js';
 import { hasAnchor } from './anchors.js';
 import {
+  createAlertIcon,
+  createArrowIcon,
+  createExternalLinkIcon,
   createAnchorIcon,
   createClipIcon,
   createCheckIcon,
@@ -31,21 +34,21 @@ export function createQuestionInspector({
   element.className = 'detail-page';
   element.innerHTML = `
     <section class="reader-toolbar">
-      <button class="library-back"></button>
+      <button class="library-back button-disclosure"></button>
       <p class="reading-meta"></p>
       <div class="reader-actions">
-        <button class="reader-anchor"></button>
-        <button class="reader-size" aria-label="Larger text" title="Збільшений текст">Aa</button>
-        <button class="reader-edit" aria-label="Редагувати питання" title="Редагувати питання"></button>
+        <button class="reader-anchor icon-button"></button>
+        <button class="reader-size icon-button" aria-label="Збільшений текст" title="Збільшений текст">Aa</button>
+        <button class="reader-edit icon-button" aria-label="Редагувати питання" title="Редагувати питання"></button>
       </div>
     </section>
     <div class="reading-scroll">
       <div class="reading-column">
         <div class="reading-heading">
           <h1 id="question-heading" tabindex="-1"></h1>
-          <button class="heading-toggle" aria-controls="question-heading" aria-expanded="false" hidden>Показати повністю</button>
+          <button class="heading-toggle button-disclosure" aria-controls="question-heading" aria-expanded="false" hidden>Показати повністю</button>
         </div>
-        <button class="context-toggle" aria-expanded="false" aria-controls="reading-context"></button>
+        <button class="context-toggle button-disclosure" aria-expanded="false" aria-controls="reading-context"></button>
         <ol class="research-progress" aria-label="Етапи дослідження" hidden>
           <li>У черзі</li><li>Досліджується</li><li>Чернетка</li>
         </ol>
@@ -60,11 +63,11 @@ export function createQuestionInspector({
       <p role="alert" hidden></p>
       <div class="reader-dock">
         <div class="reader-position" hidden>
-          <button type="button" aria-label="Попередня чернетка"></button>
+          <button class="icon-button" type="button" aria-label="Попередня чернетка"></button>
           <span aria-live="polite"></span>
         </div>
-        <button class="reader-next"><span>Наступна</span><span>Далі</span> →</button>
-        <button class="question-inspector-primary"></button>
+        <button class="reader-next button-secondary"><span>Наступна</span><span>Далі</span></button>
+        <button class="question-inspector-primary button-primary"></button>
       </div>
     </div>`;
   const find = selector => element.querySelector(selector);
@@ -96,6 +99,7 @@ export function createQuestionInspector({
     observer.observe(title);
   }
   const nextDraft = find('.reader-next');
+  nextDraft.append(createArrowIcon());
   const anchor = find('.reader-anchor');
   const size = find('.reader-size');
   const dock = find('.reader-dock');
@@ -110,7 +114,7 @@ export function createQuestionInspector({
     toggle.setAttribute('aria-expanded', String(open));
   }
   function showCount(count) {
-    toggle.replaceChildren(createClipIcon(), count ? 'Контекст · ' + count : 'Контекст');
+    toggle.replaceChildren(createClipIcon(), count ? 'Контекст · ' + count : 'Контекст', createChevronIcon('down'));
   }
   const edit = find('.reader-edit');
   const art = find('.answer-art');
@@ -165,22 +169,25 @@ export function createQuestionInspector({
     nextDraft.disabled = busy;
     primary.dataset.action = presentation.primaryAction?.action || '';
     primary.hidden = !presentation.primaryAction;
-    primary.textContent = presentation.primaryAction?.label || '';
+    primary.replaceChildren(presentation.primaryAction?.label || '');
+    if (primary.dataset.action === 'open-answer-note') primary.append(createExternalLinkIcon());
     const composing = presentation.contextMode === DETAIL_CONTEXT_MODE.EDITABLE;
     const host = composing ? context.actionSlot : dock;
     if (primary.parentElement !== host) host.append(primary);
-    dock.hidden = position.hidden && nextDraft.hidden && (composing || primary.hidden);
+    const actionCount = [nextDraft, primary].filter(button => button.parentElement === dock && !button.hidden).length;
+    dock.hidden = position.hidden && !actionCount;
+    dock.classList.toggle('is-single', position.hidden && actionCount === 1);
     primary.disabled = anchor.disabled = edit.disabled = busy;
     context.element.inert = busy;
     const anchored = hasAnchor(current);
     anchor.setAttribute('aria-pressed', String(anchored));
-    anchor.title = anchored ? 'Remove from anchors' : 'Add to anchors';
-    anchor.setAttribute('aria-label', anchor.title);
+    anchor.title = anchored ? 'Відкріпити питання' : 'Закріпити питання';
+    anchor.setAttribute('aria-label', 'Закріпити питання');
   }
 
   function updateNavigation(isDraftList) {
     draftList = isDraftList;
-    back.textContent = draftList ? '← Чернетки' : '← Усі питання';
+    back.replaceChildren(createArrowIcon('left'), draftList ? 'Чернетки' : 'Усі питання');
     if (current) renderControls();
   }
 
@@ -243,6 +250,7 @@ export function createQuestionInspector({
     status.hidden = !failed && step === null;
     status.textContent = failed ? presentation.title + '. Контекст збережено.'
       : presentation.description || '';
+    if (failed) status.prepend(createAlertIcon());
     const readOnly = contextMode === DETAIL_CONTEXT_MODE.SUMMARY;
     if (isDraft) details.append(context.element);
     else column.insertBefore(context.element, reader.element);
@@ -297,6 +305,8 @@ export function createQuestionInspector({
   async function perform(action) {
     if (busy || !current) return;
     const question = current;
+    const source = action === 'anchor' ? anchor : primary;
+    source.setAttribute('aria-busy', 'true');
     busy = true;
     error.hidden = true;
     renderControls();
@@ -320,10 +330,11 @@ export function createQuestionInspector({
       }
     } catch (reason) {
       if (current?.id === question.id) {
-        error.textContent = reason.message || 'Could not update this question.';
+        error.textContent = reason.message || 'Не вдалося оновити питання.';
         error.hidden = false;
       }
     } finally {
+      source.removeAttribute('aria-busy');
       busy = false;
       if (current) renderControls();
     }

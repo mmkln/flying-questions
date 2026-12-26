@@ -46,7 +46,9 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await tab('У роботі');
     await expect(row).toHaveCount(3);
     await capture(page,info,'library');
-    await page.locator('.question-filter-trigger.has-attention').click();
+    await expect(page.locator('.filter-count')).toHaveText('2');
+    await expect(page.locator('.filter-count')).toBeVisible();
+    await page.locator('.question-filter-trigger').click();
     await page.locator('.question-filter-menu-item[data-value="failed"]').click();
     await row.last().click();
     const toggle = page.locator('.heading-toggle');
@@ -68,7 +70,7 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await expect(page.locator('.research-context-thought')).toHaveCount(2);
     await back();
     await tab('Чернетки');
-    await expect(page.locator('.question-filter-trigger')).not.toHaveClass(/has-attention/);
+    await expect(page.locator('.filter-count')).toBeHidden();
     await capture(page,info,'drafts');
     await row.first().click();
     await capture(page,info,'reader');
@@ -85,7 +87,7 @@ for (const [width,height] of sizes) for (const colorScheme of ['light','dark']) 
     await back();
     await expect(list).toBeVisible();
     await expect.poll(()=>list.evaluate(e=>e.scrollTop)).toBe(top);
-    await page.getByRole('button',{name:'Search questions'}).click();
+    await page.getByRole('button',{name:'Пошук питань'}).click();
     await page.getByRole('searchbox').fill('когнітивного');
     await expect(row).toHaveCount(1);
     await capture(page,info,'search');

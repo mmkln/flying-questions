@@ -47,13 +47,11 @@
 }
 .research-composer-toolbar > div { margin-left:auto }
 .research-context-summary p { border-radius:18px; overflow-wrap:anywhere }
-.research-context button { min-height:44px; display:flex; gap:8px; align-items:center }
-.research-context button:enabled:hover:not(.question-inspector-primary) { color:var(--accent) }
+.research-context .button-disclosure { display:flex; gap:var(--control-gap); align-items:center }
 .research-context-thoughts-label { gap:.7em; font-weight:550 }
-.research-context-thoughts-label[aria-expanded=false] svg:last-child { transform:rotate(90deg) }
 .research-context-add-thoughts { font-weight:500; color:var(--ink) }
 [data-state=failed] .review-hint { display:none }
-.research-context-remove-thought { width:44px; justify-content:center; font-size:1.3em }
+.research-context-remove-thought { --icon-size:var(--icon-sm) }
 .research-context ul { padding:0; list-style:none; margin:0; display:grid; gap:12px }
 .research-context li {
   display:flex; align-items:center; gap:1em; min-height:clamp(52px,6.8vh,70px);
@@ -75,5 +73,5 @@
   .research-context { margin-top:20px; font-size:16px }
   .research-context li { gap:8px; padding:6px 4px 6px 10px }
   .research-context button { gap:4px; font-size:15px }
-  .research-context button svg { width:18px }
+  .research-context { --clip-size:var(--icon-sm) }
 }

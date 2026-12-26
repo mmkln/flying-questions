@@ -56,11 +56,11 @@ export function createQuestionEditor({
   counter.hidden = true;
   actions.className = 'question-editor-actions';
 
-  cancelButton.className = 'question-editor-secondary';
+  cancelButton.className = 'question-editor-secondary button-secondary';
   cancelButton.type = 'button';
   cancelButton.textContent = 'Скасувати';
 
-  saveButton.className = 'question-editor-primary';
+  saveButton.className = 'question-editor-primary button-primary';
   saveButton.type = 'submit';
 
   header.append(icon, title);
@@ -81,6 +81,7 @@ export function createQuestionEditor({
     textarea.readOnly = nextIsSaving;
     cancelButton.disabled = nextIsSaving;
     saveButton.disabled = nextIsSaving;
+    saveButton.setAttribute('aria-busy', String(nextIsSaving));
   }
 
   function close({ restoreFocus = true } = {}) {
@@ -106,7 +107,7 @@ export function createQuestionEditor({
     title.textContent = session.mode === 'create' ? 'Нове питання' : 'Редагувати питання';
     textarea.value = session.originalText;
     textarea.placeholder = 'Введи питання…';
-    textarea.setAttribute('aria-label', 'Question text');
+    textarea.setAttribute('aria-label', 'Текст питання');
     saveButton.textContent = session.mode === 'create' ? 'Створити' : 'Зберегти';
     status.hidden = true;
     setBusy(false);
@@ -133,7 +134,7 @@ export function createQuestionEditor({
 
     const text = textarea.value.trim();
     if (!text) {
-      status.textContent = 'Enter a question before saving.';
+      status.textContent = 'Введи питання перед збереженням.';
       status.hidden = false;
       textarea.focus();
       return;
@@ -156,13 +157,13 @@ export function createQuestionEditor({
       });
 
       if (!savedQuestion) {
-        throw new Error('Could not save the question.');
+        throw new Error('Не вдалося зберегти питання.');
       }
 
       close({ restoreFocus: false });
       onSaved?.(savedQuestion);
     } catch (error) {
-      status.textContent = error?.message || 'Could not save the question.';
+      status.textContent = error?.message || 'Не вдалося зберегти питання.';
       status.hidden = false;
       setBusy(false);
     }

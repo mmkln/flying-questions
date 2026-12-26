@@ -10,7 +10,8 @@ h1, h2, p { margin: 0 }
 button, input, textarea { font: inherit; color: inherit }
 button { padding: 0; border: 0; background: none; cursor: pointer }
 button:disabled { opacity: .5; cursor: default }
-button svg { width: 22px; height: 22px; vertical-align: middle }
+button svg { width: var(--icon-md); height: var(--icon-md); vertical-align: middle }
+.chevron-right { transform: rotate(180deg) }
 .chevron-up { transform: rotate(90deg) }
 .chevron-down { transform: rotate(-90deg) }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }

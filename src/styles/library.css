@@ -10,24 +10,22 @@
   gap:clamp(6px,.8vw,14px);
 }
 .question-list-controls > button, .question-filter-trigger {
-  width:100%; height:var(--control-height); border-radius:50%; background:transparent;
+  width:100%; height:var(--control-height); --icon-size:var(--toolbar-icon);
 }
-.question-list-controls svg { width:var(--toolbar-icon); height:var(--toolbar-icon) }
 .library-tabs {
   justify-content:space-between; margin:clamp(10px,2vh,22px) 0 .45em;
   padding-bottom:3px;
   font:500 clamp(15px,1.28vw,23px) var(--ui);
 }
 .library-tabs button {
-  position:relative; min-height:2.95em; color:var(--ink); padding:0 .25em;
+  min-height:max(var(--hit-target),2.95em); min-width:var(--hit-target);
+  display:flex; justify-content:center; align-items:stretch; font-weight:550;
 }
-.library-tabs button[aria-pressed=true] { font-weight:600 }
-.library-tabs button[aria-pressed=true]::after {
+.library-tabs button span { position:relative; display:flex; align-items:center }
+.library-tabs button[aria-pressed=true] span::after {
   content:""; position:absolute; inset:auto 0 -1px; height:3px; background:var(--accent);
 }
-.library-anchor[aria-pressed=true], .question-filter-trigger:is([aria-expanded=true],.has-active-filter),
-.library-tabs button:hover, .question-list-controls button:hover { color:var(--accent) }
-.library-anchor[aria-pressed=true] { background:var(--wash) }
+@media (hover:hover) { .library-tabs button:hover { color:var(--accent) } }
 .questions-list-results { min-height:0; min-width:0 }
 .questions-list {
   height:100%; overflow:hidden auto; overscroll-behavior:contain;

@@ -1,4 +1,4 @@
-import { createClipIcon, createChevronIcon } from './icons.js';
+import { createCloseIcon, createClipIcon, createChevronIcon } from './icons.js';
 import {
   hasResearchContext,
   MAX_RESEARCH_CONTEXT_THOUGHTS,
@@ -24,11 +24,12 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   const noteLabel = document.createElement('label');
   const note = document.createElement('textarea');
   const thoughtsHeader = document.createElement('div');
-  const thoughtsLabel = createButton('', 'research-context-thoughts-label');
+  const thoughtsLabel = createButton('', 'research-context-thoughts-label button-disclosure');
   const count = document.createElement('span');
   thoughtsLabel.append(createClipIcon(), count, createChevronIcon('down'));
-  const addThoughts = createButton('Додати думки', 'research-context-add-thoughts');
-  addThoughts.prepend(createClipIcon());
+  const addThoughts = createButton('', 'research-context-add-thoughts button-disclosure');
+  const addLabel = document.createTextNode('Додати думки');
+  addThoughts.append(createClipIcon(), addLabel);
   const thoughts = document.createElement('ul');
   const summary = document.createElement('div');
   let value = normalizeResearchContext();
@@ -41,7 +42,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   note.rows = 2;
   note.maxLength = 5000;
   note.placeholder = 'Що варто врахувати?';
-  note.setAttribute('aria-label', 'Instructions for AI');
+  note.setAttribute('aria-label', 'Інструкція для ШІ');
   noteLabel.htmlFor = 'research-context-note';
   note.id = 'research-context-note';
 
@@ -54,7 +55,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
   }
   thoughtsLabel.onclick = () => expand(thoughts.hidden);
   thoughts.className = 'research-context-thoughts';
-  thoughts.setAttribute('aria-label', 'Selected thoughts');
+  thoughts.setAttribute('aria-label', 'Вибрані думки');
   thoughtsHeader.append(thoughtsLabel);
   const composer = document.createElement('div');
   composer.className = 'research-composer';
@@ -85,8 +86,9 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
       item.append(text, kind);
 
       if (editable) {
-        const remove = createButton('×', 'research-context-remove-thought');
-        remove.setAttribute('aria-label', `Remove ${compactText(thought.text)} from context`);
+        const remove = createButton('', 'research-context-remove-thought icon-button');
+        remove.append(createCloseIcon());
+        remove.setAttribute('aria-label', `Вилучити з контексту: ${compactText(thought.text)}`);
         remove.addEventListener('click', () => {
           value = normalizeResearchContext({
             ...value,
@@ -136,7 +138,7 @@ export function createResearchContextEditor({ onAddThoughts } = {}) {
     thoughtsLabel.disabled = !value.thoughts.length;
     expand(value.thoughts.length > 0 && value.thoughts.length <= 3);
     count.textContent = value.thoughts.length ? 'Контекст · ' + value.thoughts.length : 'Контекст';
-    addThoughts.lastChild.textContent = value.thoughts.length >= MAX_RESEARCH_CONTEXT_THOUGHTS
+    addLabel.textContent = value.thoughts.length >= MAX_RESEARCH_CONTEXT_THOUGHTS
       ? 'Змінити вибір' : 'Додати думки';
     renderThoughts({ editable: canEdit });
     renderSummary();

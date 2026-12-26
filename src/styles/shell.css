@@ -59,13 +59,13 @@
 .account-menu-avatar { flex-shrink: 0; margin: 0 }
 .account-menu-divider { height: 1px; margin: 5px 10px; background: var(--line) }
 .account-popover button { display:flex; align-items:center; gap:12px; color:var(--ink) }
-.account-popover button svg { flex:none; width:19px; height:19px; color:var(--muted) }
+.account-popover button svg { flex:none; width:var(--icon-sm); height:var(--icon-sm); color:var(--muted) }
 .account-popover button:hover svg { color:inherit }
 .account-popover .account-destructive:hover { color:var(--attention) }
-.theme-icon { display: none }
-.theme-button[data-mode="system"] .theme-icon-system,
-.theme-button[data-mode="light"] .theme-icon-light,
-.theme-button[data-mode="dark"] .theme-icon-dark { display: inline-block }
+@media(max-width:400px) {
+  .app-shell:not(.authenticated) .app-title span { display:none }
+  .app-shell:not(.authenticated) .app-toolbar-actions { gap:8px }
+}
 .account-popover .theme-button::after { content: attr(title); margin-left: 0 }
 
 .authenticated { display:block; background:radial-gradient(ellipse at 18% 55%,var(--canvas-deep),var(--canvas)) }
@@ -84,14 +84,14 @@
   min-height:clamp(62px,10vh,106px);
   margin-bottom:clamp(4px,.65vh,10px);
 }
-.new-question-plus svg { width:var(--toolbar-icon); height:var(--toolbar-icon); stroke-width:2.25 }
+.new-question-plus svg { width:var(--toolbar-icon); height:var(--toolbar-icon) }
 .library-pane .account-menu { margin:0 var(--gutter);  padding-block:clamp(6px,2.4vh,24px) }
 .library-pane .account-popover { left:0; right:auto; top:auto; bottom:calc(100% + 6px) }
 .account-trigger.is-authenticated {
   display:flex; align-items:center; gap:14px; color:var(--ink);
   width:100%; font:500 clamp(16px,1.28vw,21px) var(--ui);
 }
-.account-trigger .account-chevron { margin-left:auto; transform:rotate(-90deg) }
+.account-trigger .account-chevron { margin-left:auto; width:var(--icon-sm); height:var(--icon-sm) }
 .account-trigger .account-avatar { width:clamp(40px,3.15vw,50px); height:auto; aspect-ratio:1; font-weight:750 }
 .reader-placeholder { display:grid; place-items:center; color:var(--muted) }
 .detail-page:not([hidden]) + .reader-placeholder { display:none }

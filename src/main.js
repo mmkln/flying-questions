@@ -1,5 +1,5 @@
 import { createWorkspaceLayout, initialSelection } from './workspace-layout.js';
-import { createPlusIcon, createSwitchIcon, createLogoutIcon } from './icons.js';
+import { createThemeIcon, createChevronIcon, createPlusIcon, createSwitchIcon, createLogoutIcon } from './icons.js';
 import { createQuestionRefresh } from './question-refresh.js';
 import {
   API_URL,
@@ -114,9 +114,10 @@ function renderThemeButton() {
   };
   const label = labels[themeMode];
 
+  themeButton.replaceChildren(createThemeIcon(themeMode));
   themeButton.dataset.mode = themeMode;
   themeButton.title = `Вигляд: ${label}`;
-  themeButton.setAttribute('aria-label', `Appearance: ${label}`);
+  themeButton.setAttribute('aria-label', themeButton.title);
 }
 
 function applyTheme() {
@@ -144,46 +145,34 @@ function createAccountMenu(account, { sessionChecking = false } = {}) {
   const trigger = document.createElement('button');
   const avatar = document.createElement('span');
   const label = document.createElement('span');
-  const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  const chevronPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const chevron = createChevronIcon('right');
   const popover = document.createElement('div');
   let menuController = null;
 
   menu.className = 'account-menu';
   trigger.className = 'account-trigger';
   trigger.type = 'button';
-  trigger.setAttribute('aria-haspopup', 'menu');
-  trigger.setAttribute('aria-expanded', 'false');
 
   avatar.className = 'account-avatar';
   avatar.setAttribute('aria-hidden', 'true');
   label.className = 'account-trigger-label';
 
   chevron.classList.add('account-chevron');
-  chevron.setAttribute('viewBox', '0 0 16 16');
-  chevron.setAttribute('fill', 'none');
-  chevron.setAttribute('stroke', 'currentColor');
-  chevron.setAttribute('stroke-width', '1.7');
-  chevron.setAttribute('aria-hidden', 'true');
-  chevronPath.setAttribute('d', 'm4 6 4 4 4-4');
-  chevron.append(chevronPath);
 
   popover.className = 'account-popover';
   popover.setAttribute('role', 'menu');
   popover.hidden = true;
 
   if (sessionChecking) {
-    label.textContent = 'Checking…';
-    trigger.title = 'Checking your sign-in session';
+    label.textContent = 'Перевіряємо…';
+    trigger.title = 'Перевіряємо сеанс';
     trigger.disabled = true;
     trigger.setAttribute('aria-busy', 'true');
     avatar.hidden = true;
-    chevron.hidden = true;
   } else if (!account) {
-    label.textContent = 'Sign in';
-    trigger.title = 'Sign in';
+    label.textContent = 'Увійти';
+    trigger.title = 'Увійти';
     avatar.hidden = true;
-    chevron.hidden = true;
     trigger.addEventListener('click', beginLogin);
   } else {
     const initial = account.email.trim().charAt(0).toUpperCase() || 'M';
@@ -197,8 +186,10 @@ function createAccountMenu(account, { sessionChecking = false } = {}) {
     const secondDivider = document.createElement('div');
     const signOutButton = document.createElement('button');
 
+    trigger.setAttribute('aria-haspopup', 'menu');
+    trigger.setAttribute('aria-expanded', 'false');
     trigger.classList.add('is-authenticated');
-    trigger.title = `Account: ${account.email}`;
+    trigger.title = `Обліковий запис: ${account.email}`;
     avatar.textContent = initial;
     label.textContent = 'Мій профіль';
 
@@ -252,7 +243,8 @@ function createAccountMenu(account, { sessionChecking = false } = {}) {
     });
   }
 
-  trigger.append(avatar, label, chevron);
+  trigger.append(avatar, label);
+  if (account) trigger.append(chevron);
   menu.append(trigger, popover);
 
   return {
@@ -285,6 +277,7 @@ function createShell({ account = null, sessionChecking = false } = {}) {
   main.className = 'app-main';
   toolbarLeading.append(title);
   if (!account) {
+    themeButton.removeAttribute('tabindex');
     themeButton.removeAttribute('role');
     toolbarActions.append(themeButton);
   }
@@ -338,7 +331,7 @@ function createNewQuestionButton() {
 
   button.className = 'new-question-button';
   button.type = 'button';
-  button.setAttribute('aria-label', 'New question');
+  button.setAttribute('aria-label', 'Нове питання');
   plus.className = 'new-question-plus';
   plus.append(createPlusIcon());
   plus.setAttribute('aria-hidden', 'true');
@@ -350,7 +343,7 @@ function createNewQuestionButton() {
   return button;
 }
 
-function renderSignedOut(message = 'Sign in to view your questions.') {
+function renderSignedOut(message = 'Увійди, щоб переглянути свої питання.') {
   questionsMain = null;
   questionsList?.dispose();
   questionsList = null;
@@ -582,7 +575,7 @@ async function materializeQuestionAnswer(_question, runId) {
 
 function openMajomNote(noteId) {
   if (!MAJOM_NOTE_URL_TEMPLATE.includes('{noteId}')) {
-    throw new Error('Majom Note URL template is not configured.');
+    throw new Error('Не налаштовано посилання на Notes.');
   }
 
   window.open(
@@ -622,7 +615,7 @@ async function renderAuthenticated(account) {
 
 async function bootstrap() {
   const main = createShell({ sessionChecking: true });
-  renderLoading(main, 'Checking your session…');
+  renderLoading(main, 'Перевіряємо сеанс…');
 
   try {
     const account = await restoreSession();

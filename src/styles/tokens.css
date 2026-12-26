@@ -30,11 +30,18 @@
   --highlight:rgb(255 255 255 / 65%);
   --shadow:rgb(20 30 55 / 8%);
   --elevation:inset 0 1px 0 var(--highlight),0 12px 32px var(--shadow);
-  --toolbar-icon:clamp(26px,1.9vw,28px);
+  --icon-sm:18px;
+  --icon-md:22px;
+  --icon-lg:26px;
+  --hit-target:44px;
+  --control-gap:8px;
+  --motion-control:140ms;
+  --motion-easing:cubic-bezier(.2,.8,.2,1);
+  --toolbar-icon:var(--icon-lg);
   --clip-size:clamp(24px,1.75vw,26px);
   --surface-radius:clamp(26px,2.52vw,40px);
   --reader-padding:clamp(40px,5vw,88px);
-  --control-height:clamp(44px,3.4vw,56px);
+  --control-height:clamp(var(--hit-target),3.4vw,56px);
   --control-radius:clamp(12px,1vw,16px);
   --action-height:clamp(48px,3.5vw,56px);
 }
@@ -59,7 +66,7 @@ html[data-theme="dark"] {
   --attention:#f5bb76;
 }
 @media (prefers-reduced-motion:no-preference) {
-  button { transition:background-color 120ms, color 120ms, scale 90ms }
+  button { transition:background-color var(--motion-control), color var(--motion-control), scale var(--motion-control) var(--motion-easing) }
   button:enabled:active:not(.question-row) { scale:.97 }
   dialog[open], [role=menu]:not([hidden]) { animation:surface-in 160ms ease-out }
   @keyframes surface-in { from { opacity:0; translate:0 5px } }

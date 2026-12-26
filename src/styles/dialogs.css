@@ -25,9 +25,6 @@ dialog button { min-height: 44px }
   font:500 20px/1.5 var(--ui); letter-spacing:-.015em;
 }
 .question-editor-textarea:focus { border-color:var(--accent) }
-.question-editor-actions button { font-weight:650; min-height:var(--action-height) }
-.question-editor-secondary:hover { background:var(--wash) }
-.question-editor-primary:hover,.thought-picker-done:hover { filter:brightness(1.13) }
 .question-editor-primary {
   box-shadow:0 4px 12px rgb(13 49 239 / 18%);
 }
@@ -35,8 +32,7 @@ dialog button { min-height: 44px }
 .question-editor-actions { margin-left: auto }
 .question-editor-counter { font-size: 13px; color: var(--muted) }
 .question-editor-status { color: var(--attention) }
-.question-editor-actions button { padding: 0 20px; border-radius: var(--button-radius) }
-.question-editor-primary { background: var(--solid); color:var(--on-solid) }
+.question-editor-actions button { padding-inline:20px }
 .question-editor-secondary { color: var(--muted) }
 .thought-picker-dialog { width:min(48.5vw,780px); min-width:min(560px,94vw); border:none }
 @media(min-width:1000px) {
@@ -61,10 +57,9 @@ dialog button { min-height: 44px }
 .thought-picker header, .thought-picker-scope, .thought-search-box { display: flex; align-items: center }
 .thought-picker header { gap: 6px }
 .thought-picker h2 { font: 700 clamp(22px,2.15vw,36px) var(--ui); flex: 1 }
-.thought-picker-close { width:44px; font:400 40px/1 system-ui; border-radius:50% }
-.thought-picker-close:hover { background:var(--wash) }
+.thought-picker-close { --icon-size:var(--icon-sm) }
 .thought-picker-done.is-quiet { color:var(--ink); background:var(--wash) }
-.thought-picker-done { min-width:min(12vw,200px); background:var(--solid); color:var(--on-solid); padding:0 1.65em; border-radius:var(--button-radius); min-height:var(--action-height); font:650 clamp(16px,1.3vw,22px) var(--ui) }
+.thought-picker-done { min-width:min(12vw,200px); font-size:clamp(16px,1.3vw,22px) }
 .thought-search-box {
   padding: 0 14px;
   border: 1px solid var(--line);
@@ -74,7 +69,7 @@ dialog button { min-height: 44px }
   color: var(--muted);
 }
 .thought-search-box:focus-within { outline: 1px solid var(--accent) }
-.thought-search-box svg { width: var(--toolbar-icon); height:var(--toolbar-icon) }
+.thought-search-box svg { width:var(--icon-md); height:var(--icon-md) }
 .thought-picker-search { flex: 1; min-width: 0; min-height:var(--control-height); font-size:clamp(16px,1.3vw,22px); color: var(--ink); background: transparent; outline: none; border: 0 }
 .thought-picker-scope { color:var(--muted); font: 500 clamp(16px,1.3vw,20px) var(--ui); gap: 12px; margin-top: 0 }
 .thought-picker-item + .thought-picker-item { border-top:1px solid var(--line) }
